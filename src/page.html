@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hopstronauts</title>
+<meta name="description" content="A colorful 3D space hopping game. Fling a frog astronaut from planet to planet and land in the hatch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#24105a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hopstronauts">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d1147;--paper:#fff7e2;--pink:#ff4f8b;--sun:#ffd23c;--teal:#0fa3a3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#24105a;color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.plate{background:var(--paper);border-radius:18px;padding:8px 14px;box-shadow:0 4px 0 #1d114733}
+#who{display:flex;align-items:center;gap:8px;font-weight:900}
+#who i{width:16px;height:16px;border-radius:50%;flex:none}
+#pts{font:400 30px/1 "Titan One",system-ui,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
+#shots{display:flex;gap:4px;margin-top:6px}
+#shots b{width:10px;height:10px;border-radius:50%;background:var(--ink)}#shots b.x{opacity:.2}
+.right{display:grid;gap:8px;justify-items:end}
+#way{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px}
+#way svg{width:58px;height:58px;display:block}
+#way b{background:var(--ink);color:#fff;font-size:14px;border-radius:10px;padding:2px 9px;white-space:nowrap}
+#mark,#you,#land{pointer-events:none;position:absolute;left:0;top:0;background:#1fe0d0;color:var(--ink);font-weight:900;font-size:14px;border-radius:12px;padding:4px 10px;white-space:nowrap}
+#stop{pointer-events:auto;background:var(--paper);border-radius:14px;width:48px;height:48px;padding:0;display:grid;place-items:center;box-shadow:0 4px 0 #1d114733}
+.left{display:grid;gap:8px;justify-items:start}.left .plate{padding:7px 11px;min-width:104px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}#par{font-size:13px;font-weight:900}
+#prog{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px}#prog i{height:6px;border-radius:3px;background:#1d114726;overflow:hidden}#prog b{display:block;height:100%;background:#e79a00}
+#mini{pointer-events:auto;background:none;padding:0;width:50px;border-radius:10px;line-height:0;filter:drop-shadow(0 3px 0 #1d114755)}#mini svg{width:50px;display:block;border-radius:9px;box-shadow:0 0 0 3px var(--paper)}
+#wind{display:grid;justify-items:center;padding:6px 8px;font-size:13px;font-weight:900}#wind svg{width:34px;height:34px}
+#way small{background:var(--ink);color:#fff;font-size:13px;border-radius:9px;padding:0 8px}#way small:empty{display:none}
+#brief{background:var(--paper);border-radius:20px;padding:12px 18px;text-align:center;max-width:340px;box-shadow:0 5px 0 #1d114744}#brief b{display:block;font:400 26px/1.1 "Titan One",system-ui,sans-serif}#brief small{font-size:15px}
+#lie{background:#ffe9b0;border-radius:12px;padding:5px 12px;font-size:15px;font-weight:900}
+#chain{background:var(--pink);color:#fff;font:400 26px/1 "Titan One",system-ui,sans-serif;padding:10px 14px;border-radius:16px;transform:rotate(4deg)}
+#pop{position:absolute;top:27%;left:10px;right:10px;text-align:center;font:400 30px/1.1 "Titan One",system-ui,sans-serif;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0}
+#pop.zip{animation:pop 1.3s both}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.12)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+.low{position:absolute;left:10px;right:10px;bottom:14px;display:grid;gap:10px;justify-items:center}
+#tip{background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;text-align:center;max-width:32ch}
+#lookbar{display:flex;gap:8px;pointer-events:auto}#lookbar button,#aimhome{background:var(--paper);border-radius:16px;padding:0 18px;min-height:52px;font-weight:900;box-shadow:0 4px 0 #1d114733}#lookbar #back{background:var(--pink);color:#fff;font-size:18px}#aimhome{pointer-events:auto;min-height:44px}.low:has(#aimhome:not([hidden])) #tip{display:none}
+#loft{pointer-events:auto;background:var(--paper);border-radius:20px;padding:7px 14px 9px;width:min(340px,100%);text-align:center;box-shadow:0 4px 0 #1d114733}#hname{font-size:15px;font-weight:900}
+.bar{display:grid;grid-template-columns:34px 1fr 34px;gap:8px;align-items:center}.bar svg{width:34px}.bar path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 6.500}
+#height{position:relative;height:44px;touch-action:none;cursor:pointer}#height::before{content:"";position:absolute;inset:17px 4px;border-radius:6px;background:#1d114726}#height i{position:absolute;top:4px;left:calc(var(--v)*(100% - 36px));width:36px;height:36px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}#height:focus-visible{outline:3px solid var(--ink);border-radius:14px}
+#jets{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:900;margin-top:5px}#jets b{width:11px;height:14px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:#ff7a1f}#jets b.x{opacity:.2}
+#jets i{width:15px;height:11px;border-radius:7px 3px 3px 3px;background:#0f9f98}#jets i:first-of-type{margin-left:6px}#jets i.x{opacity:.2}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(360px,100%);pointer-events:auto}#acts button{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--paper);border-radius:18px;min-height:60px;padding:6px 10px;font-weight:900;line-height:1.15;text-align:start;box-shadow:0 4px 0 #1d114733}#acts small{display:block;font-size:13px;font-weight:700}#acts button:disabled{opacity:.45}#acts [aria-pressed=true]{background:#1fe0d0}
+#acts b{flex:none;width:18px;height:24px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:#ff7a1f}#acts i{flex:none;width:28px;height:19px;border-radius:12px 5px 4px 4px;background:#0f9f98}#acts [aria-pressed=true] i{background:var(--ink)}
+#help{z-index:3;background:#1d1147cc}#help .card{max-height:88vh;overflow-y:auto;text-align:start;-webkit-overflow-scrolling:touch}#help dl{margin:0 0 14px;display:grid;gap:9px}#help dt{font-weight:900}#help dd{margin:0;font-size:15px}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;text-align:start}.mode p{margin:0}.mode button{flex:none}
+#tags span{position:absolute;left:0;top:0;color:var(--ink);font-weight:900;font-size:13px;line-height:1.2;border-radius:9px;padding:3px 8px;white-space:nowrap;box-shadow:0 0 0 2px var(--ink)}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0 0 14px;font-weight:900}.key span{display:flex;align-items:center;gap:8px}.key i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+#undo{pointer-events:auto;background:var(--paper);border-radius:16px;padding:0 22px;font-weight:900;box-shadow:0 4px 0 #1d114733}
+#power em{display:none}#power.swing{height:34px;border-radius:17px}#power.swing i{border-radius:17px}#power.swing u{display:none}#power.swing em{display:block;position:absolute;right:0;top:-5px;bottom:-5px;width:9%;border:4px solid #fff;border-radius:8px;background:#1fe0d0aa}
+#power{position:relative;width:min(300px,86%);height:20px;border-radius:10px;background:#1d114799;box-shadow:0 0 0 3px var(--paper)}#power u{position:absolute;top:5px;bottom:5px;width:2px;background:#ffffff88}#power s{position:absolute;top:-9px;width:0;margin-left:-7px;border:7px solid #0000;border-top:10px solid #fff;filter:drop-shadow(0 0 1px #1d1147)}
+#power i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--sun),var(--pink))}
+.sheet{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:7vh 18px 22px;text-align:center;pointer-events:none}
+.sheet>*{pointer-events:auto}
+h1{margin:0;font:400 clamp(34px,11vw,92px)/.9 "Titan One",system-ui,sans-serif;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
+.lede{margin:12px auto 0;max-width:30ch;font-size:17px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px}
+.card{background:var(--paper);border-radius:26px;padding:18px;width:min(400px,100%);box-shadow:0 6px 0 #1d114744}
+.card h2{margin:0 0 8px;font:400 28px/1.1 "Titan One",system-ui,sans-serif}
+.card p{margin:0 0 12px}
+#count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px}
+#count button{border-radius:14px;background:#ffe9b0;font-weight:900;font-size:18px}
+#count button[aria-pressed=true]{background:var(--teal);color:#fff}
+.go{display:block;width:100%;background:var(--pink);color:#fff;border-radius:18px;font:400 24px/1 "Titan One",system-ui,sans-serif;min-height:60px;box-shadow:0 5px 0 #b3265b}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b3265b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.soft{background:#ffe9b0;border-radius:14px;font-weight:900;padding:0 10px}
+.opt{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:17px}.opt button{min-width:112px}.opt+.go{margin-top:14px}
+#levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}#levels button{border-radius:16px;padding:7px 6px;color:#fff;background:#4b2bb0;line-height:1.2}#levels .world{background:#0f8f6a}#levels [aria-pressed=true]{box-shadow:0 0 0 4px var(--sun)}
+#levels b,#levels small,#levels em{display:block}#levels small{font-size:13px}#levels em{font-style:normal;font-size:16px;color:var(--sun);letter-spacing:2px}
+#rank{list-style:none;margin:0 0 14px;padding:0}
+#rank li{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:900;font-size:18px}
+#rank i{width:18px;height:18px;border-radius:50%}#rank span{flex:1;text-align:start}
+#rank small{display:block;font-size:13px;font-weight:700}
+#stars{font-size:44px;line-height:1;color:#e79a00;letter-spacing:4px}
+@media(max-height:480px){.low{justify-items:start;right:auto}#tip{max-width:24ch;text-align:start}}
+@media(max-height:700px){.lede{display:none}.sheet{padding-top:16px}.card{padding:14px}}
+@media(max-height:480px){#title{align-items:flex-start}.sheet{flex-direction:row;padding:10px 14px;gap:14px}h1{font-size:40px}#levels{grid-template-columns:repeat(4,1fr)}#title .card{width:min(520px,64%)}#modeText{display:none}#mini{width:38px}#mini svg{width:38px}}
+</style>
+<canvas id="view" aria-label="3D view of the planets"></canvas>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="left"><div class="plate"><div id="who"><i></i><span></span></div><div class="row"><div id="pts">0</div><small id="par"></small></div><div id="prog" aria-hidden="true"></div><div id="shots" role="img"></div><div id="jets" role="img"></div></div>
+      <button id="mini" aria-label="Show the whole map"><svg aria-hidden="true"></svg></button></div>
+    <div class="right"><button id="stop" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#1d1147"/></svg></button><div id="wind" class="plate" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><g><path d="M20 3 31 18H23.500V37H16.500V18H9Z" fill="#2f7bff"/></g></svg><b></b></div><div id="chain" hidden></div></div>
+  </div>
+  <div id="way" role="img" aria-label="Arrow pointing to the hatch"><svg viewBox="0 0 64 64"><g><path d="M32 5 55 34H42V57H22V34H9Z" fill="#1fe0d0" stroke="#1d1147" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/></g></svg><b></b><small></small></div>
+  <div id="tags" aria-hidden="true" hidden></div>
+  <div id="mark" hidden></div><div id="you" hidden></div><div id="land" hidden></div>
+  <div id="pop" role="status"></div>
+  <div class="low">
+    <div id="brief" hidden><b></b><small></small></div>
+    <div id="lie" hidden></div>
+    <div id="tip"></div>
+    <div id="power" hidden><i></i><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u><em></em><s id="last"></s></div>
+    <button id="aimhome" hidden>Reset aim</button>
+    <div id="lookbar" role="group" aria-label="Map" hidden><button id="home">Reset view</button><button id="back">Back to frog</button></div>
+    <div id="acts" hidden><button id="jet"><b></b><span>Jetpack<small></small></span></button><button id="grip" aria-pressed="false"><i></i><span>Grip boots<small></small></span></button></div>
+    <button id="undo" hidden>Cancel</button>
+    <div id="loft"><b id="hname">Height: medium</b><div class="bar"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 20Q17 8 31 20"/></svg><div id="height" role="slider" tabindex="0" aria-label="Launch height" aria-valuemin="0" aria-valuemax="100"><i></i></div><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M8 21Q17 -16 26 21"/></svg></div></div>
+  </div>
+</div>
+<div class="sheet" id="title">
+  <div><h1>Hopstronauts</h1></div>
+  <div class="card">
+    <div id="count" role="group" aria-label="Number of players"><button data-n="1" aria-pressed="true">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    <div class="mode"><p id="modeText">Solo: chase three stars.</p><button class="soft" id="guidebook">What is what</button></div>
+    <div id="levels" role="group" aria-label="Choose a level"></div>
+    <button class="go" id="play">Play</button>
+  </div>
+</div>
+<div class="sheet" id="pass" style="justify-content:flex-end" hidden><div class="card"><h2></h2><p>Pass the phone, then tap when you're ready.</p><button class="go" id="ready">Ready</button></div></div>
+<div class="sheet" id="result" style="justify-content:flex-end" hidden><div class="card"><div id="stars"></div><h2></h2><ol id="rank"></ol><button class="go" id="next">Next</button><div class="two"><button class="soft" id="again">Play again</button><button class="soft" id="menu">All levels</button></div></div></div>
+
+<div class="sheet" id="pause" hidden><div></div><div class="card"><h2>Paused</h2>
+  <div class="opt"><span>Sound</span><button class="soft" id="sound"></button></div>
+  <div class="opt"><span>Display</span><button class="soft" id="hudset"></button></div>
+  <div class="opt"><span>Aiming guide</span><button class="soft" id="guide"></button></div>
+  <div class="opt"><span>Perfect-hit meter</span><button class="soft" id="meter"></button></div>
+  <button class="go" id="resume">Resume</button><button class="soft" id="book2" style="width:100%;margin-top:14px">What is what</button><div class="two"><button class="soft" id="redo">Restart level</button><button class="soft" id="quit">All levels</button></div></div></div>
+
+<div class="sheet" id="help" style="justify-content:center" hidden><div class="card" role="dialog" aria-label="What is what"><h2>What is what</h2><div class="key"><span><i style="background:#ffd23c"></i>Moves you</span><span><i style="background:#ff3d8b"></i>Bounces you</span><span><i style="background:#25e2da"></i>Scores</span><span><i style="background:#ff4630"></i>Danger</span></div><dl>
+<div><dt>Jetpack</dt><dd>Tap in the air to brake hard. Two per level.</dd></div>
+<div><dt>Grip boots</dt><dd>Frogs hop on after landing. Arm the boots to stop dead instead. Two per level, spent only when they stick.</dd></div>
+<div><dt>Score rings</dt><dd>Land near the middle to multiply the whole shot: ×2, ×3 or ×5.</dd></div>
+<div><dt>Belt lines</dt><dd>Zoom belts join up, even from planet to planet. Every link scores. At a junction, tap to switch the track. The big arrow shows where you are headed.</dd></div>
+<div><dt>Spring pads</dt><dd>Fling you high into the air.</dd></div>
+<div><dt>Spin disc</dt><dd>Each spin raises your multiplier. Tap to let go before you get dizzy.</dd></div>
+<div><dt>Taxi bug</dt><dd>Land on its back for a ride, even over water. Tap to hop off.</dd></div>
+<div><dt>Chime crystals</dt><dd>Hop through them all in one shot for a bonus.</dd></div>
+<div><dt>Domino stones</dt><dd>Topple them and ride along. Fallen stones make a bridge.</dd></div>
+<div><dt>Bubble bloom</dt><dd>Float away in a bubble. Slide to steer, tap to pop.</dd></div>
+<div><dt>Seesaw</dt><dd>The near end throws you forward. The far end is a seat, until someone lands on the other side.</dd></div>
+<div><dt>Slide tube</dt><dd>Tap left or right before it splits. The red side is risky, the blue side is safe.</dd></div>
+<div><dt>Pinball posts</dt><dd>Each ping is worth double the last.</dd></div>
+</dl><button class="go" id="helpok">Got it</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), cv=$('#view');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const {sin,cos,PI,max,min,abs,hypot,exp,sqrt,atan2,random,floor}=Math;
+const clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t, sst=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
