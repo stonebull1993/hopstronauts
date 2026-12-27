@@ -138,7 +138,7 @@ function collect(rad){DEW.forEach((c,i)=>{if(!taken.has(i)&&len(sub(pos,c))<rad)
 const TINT={score:['#25e2da','#5cece6','#25e2da','#8ff5f0','#25e2da'].map(hex)};
 function bakeFeats(){
   const w=new Mesh();let safeSkin=null,riskSkin=null;
-  const quad=(a,b,c,d,n,k)=>{const o=[a,b,c,d].map(p=>w.vert(p,n,k));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])};
+  const quad=(a,b,c,d,n0,k)=>{const n=n0.map(v=>v*2),o=[a,b,c,d].map(p=>w.vert(p,n,k));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])};
   // the dark plate with a white rim that every item stands on
   const plate=(a,u,v,r,y=.05)=>{const E=[0,.55,.86,.86,1,1.06],K=[ROLE.bed,ROLE.bed,ROLE.white,ROLE.white,ROLE.ink].map(hex);for(let k=0;k<5;k++)for(let i=0;i<30;i++){const p=(e,j)=>a.pt(u+cos(j/30*2*PI)*e*r,v+sin(j/30*2*PI)*e*r,k==4?y-.02:y);quad(p(E[k],i),p(E[k+1],i),p(E[k+1],i+1),p(E[k],i+1),a.nAt(u,v),K[k])}};
   for(const j of C.jelly){const[a,r]=W3?[patch([j[0],j[1]]),j[2]]:[patch([j[0],j[1]]),j[2]];plate(a,0,0,r*1.42)}

@@ -1,4 +1,7 @@
 /* ---------- scenery ---------- */
+// everything tall enough to hide the frog, as a few balls each, for the camera. What is taller than the frog is also solid (see solid() in place.js); small plants only rustle
+let CAM=[];const up2=(m,y)=>[0,1,2].map(e=>m[12+e]+m[4+e]*y),tall=(m,...b)=>{for(const[y,r]of b)CAM.push({p:up2(m,y),r})};
+const TALL={puff:s=>[[1.5*s,.95*s]],cactus:s=>[[.8*s,.75*s]],spire:s=>[[.6*s,.7*s],[1.6*s,.5*s]],arch:s=>[[.8*s,1.35*s]],shroom:s=>[[.7*s,.65*s]],pine:s=>[[.6*s,.65*s],[1.4*s,.5*s]],hut:s=>[[.6*s,1.05*s],[1.3*s,.7*s]]};
 const noise=n=>sin(n[0]*3.1+n[1]*1.7)+sin(n[1]*3.7-n[2]*2.3+1)+sin(n[2]*3.3+n[0]*2.1+2);
 const onFeat=(g,m)=>FE.some(f=>{if(!f.pa.ok(g))return false;const[u,w]=f.pa.inv(g),l=f.len||(f.t=='chimes'?f.w0+f.n*f.gap:0),r=(f.r||(f.t=='belt'?f.wide+.3:f.t=='posts'?big(3.2,1.9):f.t=='seesaw'?f.L/2+.5:1.4))+m;return l?abs(u)<r&&w>-m&&w<l+m:hypot(u,w)<r});
 const lit=(c,f)=>c.map(v=>clamp(v*f,0,1));
@@ -18,11 +21,13 @@ const PROP={
   pine(w,m,s,p){w.lathe(M(m,S(.12*s,.5*s,.12*s)),[[1,0],[1,1]],p[3],5);for(let j=0;j<3;j++)w.lathe(M(m,T(0,(.35+j*.45)*s,0),S((.62-j*.16)*s,.75*s,(.62-j*.16)*s)),[[0,0],[1,0],[0,1]],[p[0],p[1],j==2?'#f4f2ff':p[2]],7)},
   hut(w,m,s,p){w.lathe(M(m,S(.75*s,.8*s,.75*s)),[[1,0],[1,1]],p[5],10);w.lathe(M(m,T(0,.75*s,0),S(1.05*s,.8*s,1.05*s)),[[0,0],[1,0],[.45,.55],[0,1]],[p[0],p[0],p[1],p[1]],10);w.box(M(m,T(0,0,-.72*s)),.2*s,.46*s,.06*s,p[3]);w.ball(M(m,T(.42*s,.45*s,-.62*s),S(.12*s,.12*s,.05*s)),'#fff0c0',7,4);w.box(M(m,T(.4*s,1*s,.1*s)),.09*s,.5*s,.09*s,p[4])}
 };
+for(const k in TALL){const f=PROP[k];PROP[k]=(w,m,s,p)=>{const b=TALL[k](s),[y,r]=b.at(-1);tall(m,...b);if(k=='hut'||y+r>=2)k=='arch'?solidArch(m,s):solid(up2(m,.2),up2(m,y),b[0][1]*.82,k=='hut'?'hut':k=='spire'||k=='cactus'?'rock':'tree');else SOFT.push({p:up2(m,y*.6),r:r+.2,c:p[1]});f(w,m,s,p)}}
+const solidArch=(m,s)=>{for(const x of[-1.1,1.1]){const o=[0,1,2].map(e=>m[12+e]+m[e]*x*s);solid(o,[0,1,2].map(e=>o[e]+m[4+e]*.8*s),.3*s,'rock')}};
 const palette=(k,trunk='#7a5140')=>[shade(k[1],-.34),shade(k[0],-.14),shade(k[2]||k[0],.12),trunk,shade(k[0],-.5),shade(k[2]||k[0],.5)];
 const THEMES={meadow:['tuft','tuft','tuft','bush','puff','pebbles','log','hut'],desert:['cactus','cactus','arch','pebbles','spire','crater'],shroom:['shroom','shroom','tuft','pebbles','fern'],rock:['crater','crater','spire','pebbles','pebbles'],jungle:['fern','fern','puff','bush','tuft','log'],snow:['pine','pine','pebbles','spire','bush'],town:['hut','hut','tuft','bush','puff','pebbles']};
 function ballOf(w,c,r,N,col){for(let f=0;f<6;f++)for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const pt=(a,b)=>{const u=Math.tan((a/N*2-1)*PI/4),v=Math.tan((b/N*2-1)*PI/4),s=f&1?1:-1;return nrm([[s,u,v],[u,s,v],[u,v,s]][f>>1])};
-  const m=pt(i+.5,j+.5),k=col(m,i,j),o=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)].map(n=>w.vert(add(c,n,r),n,k));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])}}
+  const m=pt(i+.5,j+.5),k=col(m,i,j),o=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)].map(n=>w.vert(add(c,n,r),n.map(v=>v*2),k));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])}}
 function shipHatch(w){const m=frame(HP,SF,HN);w.lathe(m,[[3.3,-.12],[3.3,.05],[2.75,.12]],[ROLE.ink,'#ffffff',ROLE.ink],30);w.lathe(m,[[2.6,-.1],[2.45,.35],[2,.4],[1.75,.12],[0,.1]],['#ffffff','#ffffff',ROLE.ink,'#1fe0d0','#c8fff4'],30);
   for(let i=0;i<6;i++){const a=i/6*2*PI+.3;w.ball(M(m,RY(a),T(2.6,.25,0),S(.4,.28,.4)),i%2?ROLE.score:'#ffffff',9,6)}
   for(let i=0;i<3;i++)w.lathe(M(m,RY(i/3*2*PI+1.6),T(3.5,0,0),RZ(-.25),S(.3)),[[1,0],[.9,1.6],[.9,1.6],[.9,3.2],[.9,3.2],[.9,5],[1.5,5.3],[1.5,6.1],[0,7]],['#ffffff','#ffffff',ROLE.ink,ROLE.ink,'#ffffff','#ffffff',ROLE.score,ROLE.score,ROLE.score],9)}
@@ -46,6 +51,8 @@ function buildSpace(){
   for(let i=0;i<100;i++){const a=rnd()*2*PI,r=36+rnd()*30,s=.3+rnd()*rnd()*2,x=cos(a)*r,z=-38+sin(a)*r*1.5,m=M(T(x,(rnd()-.5)*(i%3?16:54)-4,z),RX(rnd()*6),RY(rnd()*6),S(s,s*.7,s*.85)),k=['#6a5fa8','#8a6a92','#5a7fa8','#97806a'][i%4];w.ball(m,k,7,4);if(s>1)w.ball(M(m,T(.5,.45,.3),S(.4)),shade(k,-.3),6,4)}
   chunks.push({...up(w,false),glow:0,dim:1})}
 function tree(w,m,s,k,pines,alt){
+  tall(m,...pines?[[1.4*s,1.6*s],[2.7*s,1.25*s],[4*s,.8*s]]:[[3.1*s,2*s]]);
+  if(pines){solid(m.slice(12,15),up2(m,1.2*s),.3*s,'tree');solid(up2(m,1.7*s),up2(m,1.7*s),1.25*s,'tree');solid(up2(m,3*s),up2(m,4*s),.75*s,'tree')}else{solid(m.slice(12,15),up2(m,2*s),.34*s,'tree');solid(up2(m,3.1*s),up2(m,3.1*s),1.7*s,'tree')}
   if(pines){w.lathe(M(m,S(.28*s,1.6*s,.28*s)),[[1,0],[.8,1]],k.trunk,6);for(let j=0;j<4;j++)w.lathe(M(m,T(0,(.95+j*.95)*s,0),S((1.8-j*.38)*s,1.55*s,(1.8-j*.38)*s)),[[0,0],[1,0],[.62,.38],[.5,.4],[0,1]],[k.leaf[1],k.leaf[0],k.leaf[0],j>1?'#eef0ff':k.leaf[2],j>1?'#ffffff':k.leaf[2]],9)}
   else{w.lathe(M(m,S(.32*s,2.4*s,.32*s)),[[1.5,0],[.85,.3],[.75,1]],k.trunk,7);for(const a of[0,2.3])w.tube([[0,1.5],[.5,2.1],[.8,2.5]].map(([x,y])=>[0,1,2].map(e=>m[e]*cos(a)*x*s+m[4+e]*y*s+m[8+e]*sin(a)*x*s+m[12+e])),.1*s,k.trunk,5);
     const c=M(m,T(0,3.1*s,0)),L=alt?k.leaf2:k.leaf;w.ball(M(c,S(1.45*s)),L[0],9,6);for(let j=0;j<5;j++)w.ball(M(c,RY(j*1.26+.4),T(1.02*s,(j%3-.8)*.5*s,0),S((.84-.06*(j%3))*s)),L[1+j%2],7,4);w.ball(M(c,T(.1,1*s,0),S(.8*s)),L[2],8,5)}}
@@ -56,7 +63,7 @@ function buildWorld(){
     for(let r=r0;r<min(rows,r0+per);r++){const z=z0-r*st;for(let x=-34.5;x<34.4;x+=st){
       const X=x+st/2,Z=z-st/2,wild=abs(X)>28.6||Z>C.start[1]+11||Z<C.hatch[1]-13,g=wild?'wild':shoreAt(X,Z)?'shore':kindAt(X,Z),set=cs[g];
       const n=slope(X,Z),hi=clamp(land(X,Z)*.022,-.06,.1),rim=g=='fair'&&pathGap(X,Z)>C.wide-1.3&&hypot(X-C.hatch[0],Z-C.hatch[1])>9?.93:1,c=lit(g=='fair'?set[(floor(X/4.5)+floor(Z/4.5))&1]:set[floor(rnd()*set.length)],(grain(X,Z)+hi)*rim);
-      const o=[[x,z],[x+st,z],[x+st,z-st],[x,z-st]].map(([a,b])=>w.vert(surfAt(a,b),n,c));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])}}
+      const n2=n.map(v=>v*2),o=[[x,z],[x+st,z],[x+st,z-st],[x,z-st]].map(([a,b])=>w.vert(surfAt(a,b),n2,c));w.i.push(o[0],o[1],o[2],o[0],o[2],o[3])}}
     const za=z0-r0*st,zb=za-per*st,at=(x,z,h=-.05,a=rnd()*6)=>M(frame(surfAt(x,z,h),SF,up3(x,z)),RY(a)),here=z=>z<=za&&z>zb,free1=(x,z,m)=>!inPond(x,z)&&hypot(x-C.start[0],z-C.start[1])>4&&hypot(x-C.hatch[0],z-C.hatch[1])>6.5&&!onFeat({x,z},m)&&!C.jelly.some(j=>hypot(x-j[0],z-j[1])<j[2]+1.4);
     const inland=THEMES[pine?'snow':'jungle'];
     for(let i=0;i<96;i++){const x=rnd()*60-30,z=za-rnd()*(za-zb),g=kindAt(x,z);if(z<z1+3||g=='sand'||g=='ice'||!free1(x,z,1))continue;const edge=abs(x)>27.5;
@@ -88,7 +95,7 @@ function buildWorld(){
     waters.push({...up(w,false),glow:p.glow||.1})}
 }
 function load(i){
-  lv=i;C=LEVELS[i];W3=C.kind=='world';[...chunks,...waters].forEach(free);chunks=[];waters=[];seed=11+i*97;taken.clear();FE=[];FLAT=[];ride=null;
+  lv=i;C=LEVELS[i];W3=C.kind=='world';[...chunks,...waters].forEach(free);chunks=[];waters=[];seed=11+i*97;taken.clear();CAM=[];HARD.clear();SOFT=[];camOpt=0;FE=[];FLAT=[];ride=null;
   if(W3)FLAT=(C.feats||[]).filter(f=>f.at&&['disc','posts','seesaw','bloom'].includes(f.t)).map(f=>[...f.at,f.t=='bloom'?1.4:3.1,land(...f.at)]);
   if(W3){PL=[{c:[0,-C.R,0],r:C.R,k:C.k.moss}];const[sx,sz]=C.start,[hx,hz]=C.hatch;SP=surfAt(sx,sz);SN=up3(sx,sz);HP=surfAt(hx,hz);HN=up3(hx,hz);SF=flat(sub(HP,SP),SN);
     jellyAt=C.jelly.map(([x,z,r])=>({p:surfAt(x,z,r*.45),n:up3(x,z),r}));DISH=C.dish.map(([x,z,h])=>surfAt(x,z,h));RING=C.rings.map(([x,z,h,a,b])=>({p:surfAt(x,z,h),to:surfAt(a,b)}));
@@ -97,6 +104,9 @@ function load(i){
   else{PL=C.planets;SN=nrm(C.start[1]);SP=spot(C.start[0],SN);HN=nrm(C.hatch[1]);HP=spot(C.hatch[0],HN);SF=flat(sub(HP,SP),SN);
     jellyAt=C.jelly.map(([i,n,r])=>({p:spot(i,n,r*.45),n:nrm(n),r}));DISH=C.dish;RING=C.rings.map(([x,y,z,i])=>({p:[x,y,z],to:spot(i,[0,1,0])}));SOLID=[];LIFT=[]}
   makeFeats();(W3?buildWorld:buildSpace)();bakeFeats();tags();
+  for(const s of SOLID)if(!s.tree){CAM.push(s);solid(s.p,s.p,s.r,'rock')}for(let i=0;i<3;i++){const m=M(frame(HP,SF,HN),RY(i/3*2*PI+1.6),T(3.5,0,0),RZ(-.25));solid(m.slice(12,15),up2(m,1.9),.3,'post')}if(W3)for(const s of[-29,29])for(let z=Math.ceil((C.start[1]+16.5)/7)*7;z>C.hatch[1]-18;z-=7)solid(surfAt(s,z),surfAt(s,z,1.5),.16,'post');
+  for(const f of FE){if(f.t=='tube')f.way.forEach((w,q)=>{for(let k=q?f.fork:1;k<w.pts.length;k++)if(w.d[k-1]>2.4&&w.d[k]<w.d.at(-1)-2)solid(w.pts[k-1],w.pts[k],big(1.2,1),'tube')});if(f.t=='belt'&&f.out.length>1){const e=f.pa.pt(big(2.6,1.7),f.len-.4,0);solid(e,add(e,f.pa.nAt(0,f.len),big(2.2,1.4)),big(.4,.26),'post')}}
+  for(const j of jellyAt)CAM.push({p:j.p,r:j.r*.8});for(const f of FE)if(f.t=='tube')f.way.forEach((w,q)=>w.pts.forEach((p,k)=>{if(k%2==0&&(!q||k>=f.fork))CAM.push({p,r:big(1.25,1.05)})}));
   DEW=C.trails.flatMap(a=>{const[p,n,y,pw,l]=W3?[surfAt(a[0],a[1],R),up3(a[0],a[1]),...a.slice(2)]:[spot(a[0],a[1],R),nrm(a[1]),...a.slice(2)],q=trace(p,kick(heading(p,n),n,y,pw,PRESET[l]),6),k=min(8,floor(q.length/9));return Array.from({length:k},(_,j)=>q[floor((j+1.6)/(k+1.6)*q.length)])});
   gust=[0,0];pos=fresh();nup=SN;eye=add(add(pos,SF,5.6),SN,2);at=add(pos,SN,.5);cu=[...SN];DEW.push(...featDew());drawMini()}
 

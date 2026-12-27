@@ -28,7 +28,7 @@ addEventListener('pointermove',e=>{const f=touch.get(e.pointerId);if(f){f.x=e.cl
   if(drag?.steer){if(e.pointerId==drag.id&&ride){const d=e.clientX-drag.x;drag.far=max(drag.far,abs(d));if(drag.far>10)ride.steer=clamp(d/70,-1,1)}return}
   if(!drag||e.pointerId!=drag.id||state!='aim')return;const was=pow>0;pow=clamp((e.clientY-drag.y-14)/min(innerHeight*.3,260),0,1);yaw=clamp(drag.yaw-(e.clientX-drag.x)*.0042,-PI,PI);if(was!=pow>0)ui();$('#power i').style.width=pow*100+'%'});
 const lift=(e,ok)=>{touch.delete(e.pointerId);if(!touch.size)pinch=null;if(!looking)zt=0;if(!drag||e.pointerId!=drag.id)return;if(drag.steer){const tapped=ok&&drag.far<=10;drag=null;if(ride)ride.steer=0;if(tapped)tapAir();return}if(ok&&!drag.map&&!looking&&state=='aim'&&pow>.02){drag=null;set_.meter=='on'?startSwing():launch()}else letGo()};
-addEventListener('pointerup',e=>lift(e,true));addEventListener('pointercancel',e=>lift(e,false));cv.oncontextmenu=e=>e.preventDefault();
+addEventListener('pointerup',e=>lift(e,true));addEventListener('pointercancel',e=>lift(e,false));document.oncontextmenu=e=>{if(!e.target.matches?.('input'))e.preventDefault()};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(looking)mapZoom(mz*2**(e.deltaY*.002));else if(e.deltaY>0&&LIVE.includes(state))setLook(true)},{passive:false});
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;

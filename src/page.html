@@ -91,7 +91,7 @@ h1{margin:0;font:400 clamp(34px,11vw,92px)/.9 "Titan One",system-ui,sans-serif;c
 #rank li{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:900;font-size:18px}
 #rank i{width:18px;height:18px;border-radius:50%}#rank span{flex:1;text-align:start}
 #rank small{display:block;font-size:13px;font-weight:700}
-.wide{width:100%;margin-top:12px}
+#tunes{position:absolute;top:10px;right:10px;width:48px;height:48px;padding:0;display:grid;place-items:center;background:var(--paper);border-radius:14px;box-shadow:0 4px 0 #1d114733}.wide{width:100%;margin-top:12px}
 #others{display:flex;gap:9px;font-size:13px;font-weight:900;margin-top:3px}#others:empty{display:none}#others span{display:flex;align-items:center;gap:4px}#others i{width:9px;height:9px;border-radius:50%}
 input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:52px;padding:0 14px;width:100%;-webkit-user-select:text;user-select:text}input:focus-visible{outline:4px solid var(--teal);outline-offset:1px}
 .field{display:grid;gap:4px;text-align:start;margin-bottom:12px}.or{margin:14px 0 8px!important}.codeline{display:grid;grid-template-columns:1fr 96px;gap:8px}#code{text-transform:uppercase;text-align:center;font-size:24px;letter-spacing:6px}#code::placeholder{letter-spacing:0;font-size:18px;text-transform:none}
@@ -99,9 +99,10 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
 #seats{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#seats li{display:flex;align-items:center;gap:8px;background:#ffe9b0;border-radius:12px;padding:8px 10px;min-height:40px;font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#seats i{flex:none;width:14px;height:14px;border-radius:50%}#seats .free{background:none;box-shadow:inset 0 0 0 2px #1d114733;font-weight:700}#seats .away{opacity:.5}
 .levels button:disabled{cursor:default}.go:disabled{background:#cfc6e6;box-shadow:0 5px 0 #a79bc9;color:var(--ink)}
 #stars{font-size:44px;line-height:1;color:#e79a00;letter-spacing:4px}
-@media(max-height:480px){.low{justify-items:start;right:auto}#tip{max-width:24ch;text-align:start}}
+@media(min-aspect-ratio:1/1){.low{justify-items:start;right:auto;width:min(340px,40vw)}#brief{text-align:start}}@media(max-height:480px){.low{right:auto}#tip{max-width:24ch;text-align:start}}
+@media(max-height:600px){.card{max-height:calc(100vh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch}#pause,#online{padding:10px 14px}#pause>div:first-child{display:none}.opt{margin-bottom:5px}}
 @media(max-height:700px){.lede{display:none}.sheet{padding-top:16px}.card{padding:14px}}
-@media(max-height:480px){#title{align-items:flex-start}.sheet{flex-direction:row;padding:10px 14px;gap:14px}h1{font-size:40px}.levels{grid-template-columns:repeat(4,1fr)}#title .card{width:min(520px,64%)}#modeText{display:none}#mini{width:38px}#mini svg{width:38px}}
+@media(max-height:480px){#tunes{top:auto;right:auto;left:14px;bottom:14px}#title{align-items:flex-start}.sheet{flex-direction:row;padding:10px 14px;gap:14px}h1{font-size:40px}.levels{grid-template-columns:repeat(4,1fr)}#title .card{width:min(520px,64%)}#modeText{display:none}#mini{width:38px}#mini svg{width:38px}}
 </style>
 <canvas id="view" aria-label="3D view of the planets"></canvas>
 <div id="hud" hidden>
@@ -127,6 +128,7 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
   </div>
 </div>
 <div class="sheet" id="title">
+  <button id="tunes" aria-pressed="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 18V6l11-2.500V15.500" fill="none" stroke="#1d1147" stroke-width="2.800" stroke-linejoin="round"/><circle cx="6.300" cy="18" r="3" fill="#1d1147"/><circle cx="17.300" cy="15.700" r="3" fill="#1d1147"/><line x1="3" y1="3" x2="21" y2="21" stroke="#ff4630" stroke-width="3.400" stroke-linecap="round" visibility="hidden"/></svg></button>
   <div><h1>Hopstronauts</h1></div>
   <div class="card">
     <div id="count" role="group" aria-label="Number of players"><button data-n="1" aria-pressed="true">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
@@ -146,7 +148,8 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
 <div class="sheet" id="result" style="justify-content:flex-end" hidden><div class="card"><div id="stars"></div><h2></h2><ol id="rank"></ol><p id="waitlead" hidden></p><button class="go" id="next">Next</button><div class="two"><button class="soft" id="again">Play again</button><button class="soft" id="menu">All levels</button></div></div></div>
 
 <div class="sheet" id="pause" hidden><div></div><div class="card"><h2>Paused</h2>
-  <div class="opt"><span>Sound</span><button class="soft" id="sound"></button></div>
+  <div class="opt"><span>Music</span><button class="soft" id="music"></button></div>
+  <div class="opt"><span>Sound effects</span><button class="soft" id="sound"></button></div>
   <div class="opt"><span>Display</span><button class="soft" id="hudset"></button></div>
   <div class="opt"><span>Aiming guide</span><button class="soft" id="guide"></button></div>
   <div class="opt"><span>Perfect-hit meter</span><button class="soft" id="meter"></button></div>

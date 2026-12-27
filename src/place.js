@@ -30,4 +30,13 @@ const near=p=>{if(W3){const[x,z]=coords(p),b=bridgeAt(x,z);return{i:0,gap:hypot(
   let b=0,g=1e9;for(let i=0;i<PL.length;i++){const q=PL[i],d=hypot(p[0]-q.c[0],p[1]-q.c[1],p[2]-q.c[2])-q.r;if(d<g){g=d;b=i}}return{i:b,gap:g,n:nrm(sub(p,PL[b].c))}};
 const heading=(p,n)=>flat(sub(HP,p),n);
 const fresh=()=>add(SP,SN,R);
-
+/* solid things: rods with round ends (a tree trunk, a stretch of slide, a boulder), filed by place so a lookup is instant */
+const HARD=new Map(),CELL=4,cell=(x,y,z)=>floor(x/CELL)+','+floor(y/CELL)+','+floor(z/CELL);let SOFT=[];
+const HITS={tree:['Hits a tree',.25],hut:['Hits a hut',.35],rock:['Hits a rock',.5],post:['Hits a post',.45],tube:['Bounces off the slide',.6]};
+function solid(a,b,r,kind){a=[...a];b=[...b];const o={a,b,r,kind,e:HITS[kind][1]},m=r+R+.3,lo=a.map((v,i)=>floor((min(v,b[i])-m)/CELL)),hi=a.map((v,i)=>floor((max(v,b[i])+m)/CELL));
+  for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const k=x+','+y+','+z,l=HARD.get(k);l?l.push(o):HARD.set(k,[o])}}
+// bounce a moving frog off whatever solid thing it has just touched. A frog that starts out inside something is let out, not flung
+function bump1(p,v){const l=HARD.get(cell(...p));if(!l)return null;
+  for(const s of l){const d=sub(s.b,s.a),k=dot(d,d),u=k?clamp(dot(sub(p,s.a),d)/k,0,1):0,q=sub(p,add(s.a,d,u)),L=len(q),deep=s.r+R-L;if(deep<=0||deep>.55||L<.01)continue;const n=q.map(x=>x/L),vn=dot(v,n);if(vn>=0)continue;
+    p=add(p,n,deep);v=add(v,n,-(1+s.e)*vn);if(len(v)<1.6){const g=near(p).n,o=nrm(add(add(n,g,-dot(n,g)),[.31,.07,.22]));v=add(v,o,1.4)} // never come to rest balanced on top of something
+    return{p,v,s,n,vn}}return null}

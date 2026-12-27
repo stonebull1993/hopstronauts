@@ -6,7 +6,7 @@ let pos=[0,0,0],vel=[0,0,0],nup=[0,1,0],bdir=[0,0,-1],from=[0,0,0],spin=0,slow=0
 let looking=false,mz=1,pan=[0,0]; // map view: look only, never launches. mz = how close, pan = where
 let zoom=0,zt=0,ahead=null,aimAt=null,gust=[0,0],tour=[],tourN=0; // zoom 0 = behind the frog, 1 = whole map
 let eye=[2,9,-9],at=[0,7,0],cu=[0,1,0],cdir=[0,0,-1];
-const set_={hud:'full',guide:'full',meter:'on'};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
+const set_={hud:'full',guide:'full',meter:'on',music:'on'};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
 const bump={}; // springy wobble per gadget
 function pull(p,g){ // gravity, plus wind and geysers on world levels
   if(W3){const d=[p[0],p[1]+C.R,p[2]],l=len(d),a=d.map(v=>-v/l*C.G);
@@ -39,7 +39,7 @@ function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,...b};let s
     v=add(v,pull(p,g),h);if(LIFT.length)v=steam(p,v,g,h)[0];if(a>5)v=v.map(x=>x*exp(-.35*h));p=add(p,v,h);a+=h;cd-=h;if(i%2==0)out.push(p);
     if(C.hole&&len(sub(p,C.hole))<1.5)return end('hole');
     if(jellyAt.some(j=>{const d=sub(p,j.p);return len(d)<j.r+R&&dot(d,v)<0}))return end('jelly');
-    for(const s of SOLID){const d=sub(p,s.p);if(len(d)<s.r+R&&dot(d,v)<0)return end(s.tree?'tree':'stone')}
+    const hs=bump1(p,v);if(hs)return end('stone',null,HITS[hs.s.kind][0]);
     if(RING.some((c,k)=>!used.has('r'+k)&&len(sub(p,c.p))<2.1))return end('hoop');
     if(DISH.some((c,k)=>cd<0&&!used.has('d'+k)&&len(sub(p,c))<2.5))return end('dish');
     const hd=sub(HP,p),hl=len(hd),sp=len(v);if(hl<4.5&&sp<13)v=add(v,hd,16*h/hl);
@@ -92,7 +92,8 @@ function step(dt){ // one physics tick
   pos=add(pos,vel,dt);air+=dt;cool-=dt;
   if(C.hole&&len(sub(pos,C.hole))<1.5){burst(C.hole,'#ff4f8b',20,8);return lost('Swallowed!')}
   jellyAt.forEach((j,i)=>{if(sphereHit(j.p,j.r,.8)){hb.hops=null;hb.roll=false;bump['j'+i]=1;const o=dot(vel,j.n),m=jellyMin(),top=topSpeed();if(o<m)vel=add(vel,j.n,m-o);const s=len(vel);if(s>top)vel=vel.map(v=>v*top/s);note(180,.28,'sine',620,.28);burst(pos,'#ff7ab8',9,5);gadget('j'+i,50,'Spring pad')}});
-  for(const s of SOLID)if(sphereHit(s.p,s.r,s.e)){note(s.tree?240:320,.08,'square',150,.06);burst(pos,s.tree?C.k.leaf[0]:'#ffffff',8,4)}
+  const hs=bump1(pos,vel);if(hs){pos=hs.p;vel=hs.v;const k=hs.s.kind,h=min(1,-hs.vn/9);if(-hs.vn>1){squash=1;k=='tube'?(note(620,.3,'sine',410,.2*h+.04),note(1240,.18,'sine',830,.07)):note(k=='tree'?240:320,.08,'square',150,.05+.05*h);burst(add(pos,hs.n,-R),k=='tube'?'#8ff0ff':k=='tree'&&W3?C.k.leaf[0]:'#ffffff',6+4*h|0,4)}}
+  if(len(vel)>3)for(const s of SOFT)if(abs(s.p[0]-pos[0])<2&&abs(s.p[2]-pos[2])<2&&t-(s.t0??-9)>2&&len(sub(s.p,pos))<s.r+R){s.t0=t;note(1300,.05,'triangle',500,.03);burst(s.p,s.c,4,3)} // small plants just rustle
   if(sphereHit(rockAt(),1.1,.8)&&!used.has('rock')){used.add('rock');note(200,.3,'sawtooth',110,.1);gain(-30,'Grump bump')}
   RING.forEach((c,i)=>{if(!used.has('r'+i)&&len(sub(pos,c.p))<2.1){bump['r'+i]=1;const d=sub(c.to,pos);
     if(W3){const T0=len(d)/17,n=near(pos).n;vel=add(d.map(v=>v/T0),n,C.G*T0/2)}else vel=nrm(d).map(v=>v*14);

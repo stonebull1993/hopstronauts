@@ -12,21 +12,26 @@ vec3 space(vec3 d){vec3 c=sky(d);float a=vn(d*2.2+3.)*.6+vn(d*5.)*.3+vn(d*11.)*.
 c=mix(c,k[2],smoothstep(.48,.85,a)*.75*m);c=mix(c,k[3],smoothstep(.50,.85,b)*.7*m);c=mix(c,k[4],smoothstep(.62,.9,a*b*2.)*.6*m);
 if(sk.w>0.)for(int q=0;q<2;q++){vec3 g=d*(q==0?46.:90.),i=floor(g);float h=hh(i+float(q)*7.);if(h>.965){vec3 o=vec3(hh(i+1.),hh(i+2.),hh(i+3.))*.5+.25;c+=sk.w*smoothstep(q==0?.2:.26,0.,length(fract(g)-o))*vec3(1.,.95,.85);}}
 return c;}`;
-const main=prog(`in vec3 p,n,c;in mat4 W;in vec4 tn;in vec2 gg;uniform mat4 VP,L;out vec3 w,N,C;out vec3 s;flat out vec4 tint;flat out vec2 G;void main(){vec4 q=W*vec4(p,1.);w=q.xyz;N=mat3(W)*n;C=c;tint=tn;G=gg;vec4 l=L*vec4(w+normalize(N)*.08,1.);s=l.xyz*.5+.5;gl_Position=VP*q;}`,
-`in vec3 w,N,C,s;flat in vec4 tint;flat in vec2 G;uniform vec3 eye,a0,a1,fog;uniform float det;uniform sampler2D nz;uniform highp sampler2DShadow sm;out vec4 o;${SKY}
+// see-through: what stands between the camera and the frog, or right against the lens, thins out in a fine dot pattern.
+// Only used in a second copy of each program, because it slows phones down when it is not needed
+const HOLE=`uniform vec4 cut;void hole(vec3 w,vec3 eye){vec3 q=w-eye;float k=smoothstep(1.4,3.4,length(q));
+if(cut.w>0.){vec3 d=cut.xyz-eye;float L=length(d);d/=L;float a=dot(q,d);if(a<L-1.25)k=min(k,smoothstep(.62,1.,length(q-d*a)/(cut.w*max(a,.5)/L)));}
+if(k<1.){vec2 f=mod(floor(gl_FragCoord.xy),4.);float b=mod(f.x*2.+f.y*3.+mod(f.x*f.y,2.)*5.,8.)/8.+.06;if(k<b)discard;}}`;
+const mainFor=c=>prog(`in vec3 p,n,c;in mat4 W;in vec4 tn;in vec2 gg;uniform mat4 VP,L;out vec3 w,N,C;flat out float gnd;out vec3 s;flat out vec4 tint;flat out vec2 G;void main(){gnd=max(step(1.5,length(n)),step(gg.y,-.5));vec4 q=W*vec4(p,1.);w=q.xyz;N=mat3(W)*n;C=c;tint=tn;G=gg;vec4 l=L*vec4(w+normalize(N)*.08,1.);s=l.xyz*.5+.5;gl_Position=VP*q;}`,
+`in vec3 w,N,C,s;flat in vec4 tint;flat in vec2 G;uniform vec3 eye,a0,a1,fog;uniform float det;uniform sampler2D nz;uniform highp sampler2DShadow sm;out vec4 o;flat in float gnd;${SKY}${c?HOLE:''}
 float sh(){if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;float t=1.1/2048.,z=s.z-.0012;return(texture(sm,vec3(s.xy+vec2(-t,-t),z))+texture(sm,vec3(s.xy+vec2(t,-t),z))+texture(sm,vec3(s.xy+vec2(-t,t),z))+texture(sm,vec3(s.xy+vec2(t,t),z)))*.25;}
-void main(){vec3 n=normalize(N),v=normalize(eye-w),S=normalize(vec3(.45,.8,.35));
+void main(){${c?'if(gnd<.5)hole(w,eye);':''}vec3 n=normalize(N),v=normalize(eye-w),S=normalize(vec3(.45,.8,.35));
 vec3 kc=pow(C*tint.rgb,vec3(2.2));
 if(det>0.){vec3 b=abs(n);vec2 g=b.y>max(b.x,b.z)?w.xz:b.x>b.z?w.zy:w.xy;kc*=.66+.42*texture(nz,g*.085).r+.27*texture(nz,g*.42).g;} // grain on the ground, one flat texture
 float d=max(dot(n,S)*.8+.2,0.),q=d>0.?sh():0.;
 vec3 a=mix(a0,a1,dot(n,uu)*.5+.5);
 vec3 r=kc*(a*.95+vec3(1.45,1.22,.88)*d*mix(.12,1.,q))+kc*G.x;
 float f=1.-max(dot(n,v),0.);f=f*f*f;r+=f*.30*vec3(.7,.85,1.)*(1.-sk.x*0.);
-float h=pow(max(dot(reflect(-S,n),v),0.),50.);r+=G.y*q*h*vec3(1.,.95,.8);
+float h=pow(max(dot(reflect(-S,n),v),0.),50.);r+=max(G.y,0.)*q*h*vec3(1.,.95,.8);
 r=mix(r,pow(sky(-v),vec3(2.2)),smoothstep(fog.x,fog.y,distance(eye,w))*fog.z);
-float al=tint.a;if(al<1.&&G.y>1.)al=clamp(al+f*.6+h,0.,1.);o=vec4(pow(r,vec3(1./2.2)),al);}`);
+float al=tint.a;if(al<1.&&G.y>1.)al=clamp(al+f*.6+h,0.,1.);o=vec4(pow(r,vec3(1./2.2)),al);}`),main=mainFor(0),mainCut=mainFor(1);
 // outline: the same model drawn a little fatter and pushed back, so only its edge shows
-const rim=prog(`in vec3 p,n;in mat4 W;uniform mat4 VP;uniform vec3 eye;uniform vec2 th;void main(){vec3 q=(W*vec4(p,1.)).xyz,N=normalize(mat3(W)*n);float d=distance(eye,q),z=length(W[0].xyz);q+=N*min(max(d*th.x,.02),th.y*z)+normalize(q-eye)*(th.y*z*2.+.06);gl_Position=VP*vec4(q,1.);}`,`out vec4 o;uniform vec3 col;void main(){o=vec4(col,1.);}`);
+const rimFor=c=>prog(`in vec3 p,n;in mat4 W;uniform mat4 VP;uniform vec3 eye;uniform vec2 th;out vec3 w;void main(){vec3 q=(W*vec4(p,1.)).xyz,N=normalize(mat3(W)*n);float d=distance(eye,q),z=length(W[0].xyz);q+=N*min(max(d*th.x,.02),th.y*z)+normalize(q-eye)*(th.y*z*2.+.06);w=q;gl_Position=VP*vec4(q,1.);}`,`in vec3 w;out vec4 o;uniform vec3 col;${c?'uniform vec3 eye;'+HOLE:''}void main(){${c?'hole(w,eye);':''}o=vec4(col,1.);}`),rim=rimFor(0),rimCut=rimFor(1);
 const nzT=gl.createTexture();{ // tiling noise: broad blotches in red, fine speckle in green
   const n=256,d=new Uint8Array(n*n*2),g=[4,8,16,32,64].map(k=>Float32Array.from({length:k*k},()=>rnd())),v=(o,x,y)=>{const k=[4,8,16,32,64][o],a=x/n*k,b=y/n*k,i=floor(a),j=floor(b),u=sst(0,1,a-i),w=sst(0,1,b-j),q=(p,r)=>g[o][(r%k)*k+p%k];return mix(mix(q(i,j),q(i+1,j),u),mix(q(i,j+1),q(i+1,j+1),u),w)};
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const e=(y*n+x)*2;d[e]=255*(v(0,x,y)*.4+v(1,x,y)*.3+v(2,x,y)*.2+v(3,x,y)*.1);d[e+1]=255*clamp(v(4,x,y)*.6+v(3,x,y)*.25+rnd()*.25,0,1)}

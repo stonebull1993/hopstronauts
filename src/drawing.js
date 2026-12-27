@@ -1,6 +1,22 @@
 /* ---------- drawing ---------- */
 let W=0,Hh=0,PVm=I(),glass=[],LS=I(),tickN=0,stat={draws:0,tris:0};
 const ez=(a,b,k,dt)=>lerp(a,b,1-exp(-k*dt)),LIVE=['aim','fly','dish','ride','settle','lost'];
+// The frog must stay in view. sight: how much of the line from the frog to a camera spot is clear of scenery and of the ground, 1 = all of it
+function sight(a,b){const d=sub(b,a),L=len(d)||1,n=d.map(v=>v/L);let t=L,g=L;
+  for(const c of CAM){const m=sub(c.p,a),k=dot(m,m),r=c.r+.4;if(k<r*r||k>(L+r)*(L+r))continue;const q=dot(m,n),s=k-q*q;if(q>0&&s<r*r)t=min(t,q-sqrt(r*r-s))}
+  for(let i=1;i<=8;i++){const h=near(lerp(a,b,i/8)).gap;if(h<(i==8?1.5:.3)){g=L*(i-1)/8;break}}
+  return[max(0,t)/L,g/L]}
+const rate=([t,g])=>g<1?g*.9:1+t; // open ground matters most. Scenery can be seen through if it must be; a hill cannot
+// when the usual spot is blocked, try higher, then closer, then (unless aiming) round to the side. [distance, extra height, turn]
+const SPOTS=[[1,0,0],[1,2.4,0],[.85,4,0],[.7,5.4,0],[.55,6.4,0],[1,9,0],[.45,9,0],[.95,1.5,.6],[.95,1.5,-.6],[.9,3.5,1.1],[.9,3.5,-1.1]];
+let camOpt=0,clearT=0;
+function seeFrog(e,l,u,aiming,dt){const a=add(pos,u,.7),b=sub(e,pos),at1=([k,h,y])=>add(add(pos,y?turn(b,u,y):b,k),u,h),N=aiming?7:SPOTS.length,s0=rate(sight(a,e));
+  clearT=s0>=2?clearT+dt:0;if(camOpt>=N||clearT>.45)camOpt=0;let c=at1(SPOTS[camOpt]);
+  if((camOpt?rate(sight(a,c)):s0)<2){let best=-1,k=0;for(let i=0;i<N;i++){const q=i?rate(sight(a,at1(SPOTS[i]))):s0;if(q>best+.02){best=q;k=i}if(q>=2)break}camOpt=k;c=at1(SPOTS[k])}
+  if(SPOTS[camOpt][2])l=add(pos,turn(sub(l,pos),u,SPOTS[camOpt][2])); // went round to the side: look from there too
+  // turn the lens until the frog sits comfortably inside the picture
+  const f=add(pos,u,.3),top=innerWidth<innerHeight?.36:.27,off=q=>Math.acos(clamp(dot(nrm(sub(q,c)),nrm(sub(f,c))),-1,1));for(let i=0;i<12&&off(l)>top;i++)l=lerp(l,f,.2);
+  return[c,l]}
 function camera(dt){
   let e,l,u=SN,k=4;
   if(state=='title'){const c=fresh(),f=turn(SF,SN,.42+(calm?0:sin(t*.35)*.3));e=add(add(c,f,6.6),SN,1.2);l=add(c,SN,-1.35);if(innerWidth>innerHeight)l=add(add(c,SN,.7),crs(f,SN),-3.1);k=3}
@@ -13,15 +29,22 @@ function camera(dt){
       e=add(add(pos,f,-8.5-D*(W3?.12:.2)),nup,4.2+D*(W3?.3:.36));l=lerp(l,add(pos,sub(aimAt,pos),.55),w);k=5}else aimAt=null}
   else{const g=gNow.n?gNow:near(pos);if(state=='fly'&&len(vel)>3)cdir=nrm(ez(cdir,nrm(vel),2.6,dt));u=W3||g.gap<5?g.n:nrm(add(g.n,[0,1,0],(g.gap-5)*.3));
     const d=state=='dish'||state=='ride',b=W3&&!d?nrm(add(flat(cdir,u).map(v=>v*1.6),cdir)):cdir;e=add(add(pos,b,d?-12:-10.5),cu,state=='ride'?5.2:d?4:4.4);l=add(pos,b,6);k=7}
+  if(!['title','intro','sink'].includes(state)&&!(state=='result'&&P[cur]?.cup)&&zoom<.6)[e,l]=seeFrog(e,l,u,state=='aim',dt);
   zoom=mix(zoom,LIVE.includes(state)?zt:0,1-exp(-9*dt));
   mzS=mix(mzS,mz,1-exp(-10*dt));panS=ez(panS,pan,14,dt);
   if(zoom>.002){const z=sst(0,1,zoom),pt=innerWidth<innerHeight,x=panS[0],zz=panS[1],D=mapSize(mzS)/tanHalf(); // straight above the part being looked at, with the hatch end up
     let dir;if(W3){const q=zz+(pt?5:-3),n=up3(x,q);mapC=[n[0]*(C.R-5*mzS),n[1]*(C.R-5*mzS)-C.R,n[2]*(C.R-5*mzS)];dir=nrm(add(n,[0,0,1],.2))}else{mapC=[x,2,C.map.c[2]-(pt?0:5)+zz];dir=nrm([0,1,.42])}
     e=lerp(e,add(mapC,dir,D),z);l=lerp(l,mapC,z);u=nrm(lerp(u,[0,0,-1],z));k=mix(k,12,z)}
-  if(W3){if(zoom<.1)for(const s of SOLID){const d=sub(e,s.p),q=len(d);if(q<s.r+2.2)e=add(s.p,nrm(add(d,u,1.5)),s.r+2.2)} // never park the camera inside a tree
-    const g=near(e);if(g.gap<1.6)e=add(e,g.n,1.6-g.gap)}
-  else for(const q of PL){const d=sub(e,q.c),n=len(d);if(n<q.r+1.6)e=add(q.c,nrm(d),q.r+1.6)}
-  eye=ez(eye,e,k,dt);at=ez(at,l,k*1.3,dt);cu=nrm(add(ez(cu,u,state=='intro'?20:3.2,dt),[.0007,0,.0003]))}
+  if(zoom<.1){const g=near(e);if(g.gap<1.6)e=add(e,g.n,1.6-g.gap)}
+  if(len(sub(eye,e))>(state=='title'?14:55)&&zoom<.05){eye=e;at=l;cu=u} // a long way off: cut straight there instead of flying through the planet
+  eye=ez(eye,e,k,dt);at=ez(at,l,k*1.3,dt);cu=nrm(add(ez(cu,u,state=='intro'?20:3.2,dt),[.0007,0,.0003]));
+  if(zoom<.1){const g=near(eye);if(g.gap<1.3)eye=add(eye,g.n,1.3-g.gap)} // never under the ground, not even on the way
+  const pt=innerWidth<innerHeight;lift1=mix(lift1,zoom>.3?0:state=='aim'?(pt?.24:.1):LIVE.includes(state)?.06:0,1-exp(-5*dt))}
+let lift1=0; // slides the whole picture up a little, so the frog clears the controls
+const frogAt=()=>state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
+// is anything in front of the frog, or pressed against the lens?
+function inTheWay(items,f){const d=sub(f,eye),L=len(d)||1,n=d.map(v=>v/L),hit=(p,r)=>{const m=sub(p,eye),q=dot(m,n),k=dot(m,m);return k<(r+3.4)**2||q>0&&q<L-1&&k-q*q<(r+1.9*q/L)**2};
+  if(CAM.some(c=>hit(c.p,c.r)))return true;for(const i of items)if(i[5]&&hit([i[1][12],i[1][13],i[1][14]],1.3))return true;return false}
 const tanHalf=()=>Math.tan((innerWidth<innerHeight?1.15:.9)/2);
 // half the height, in metres, that the map view shows
 function mapSize(f=mz){const pt=innerWidth<innerHeight,m=C.map;return max(m.w/(innerWidth/innerHeight),m.l)*(pt?1.17:1.3)*f}
@@ -59,9 +82,9 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
       if(ahead.hop){const c=['water','off','sun','hole','lost'].includes(ahead.rest.kind)?[1,.31,.54,1]:[.12,.88,.82,1];for(let i=3;i<ahead.hop.length;i+=zoom>.5?9:5)put(gLow,M(T(...ahead.hop[i]),S(.1*big)),c,1);put(gLow,M(T(...ahead.rest.p),S(.3*big)),c,1)} // where the little hops carry you
       if(ahead.n)for(let i=0;i<3;i++)put(gLow,M(T(...add(ahead.p,n,1+i*.7+(t*1.4%.7))),S(.13*big)),[...col,1],1)}}
   const c=TEAM[state=='title'?0:cur];
-  if(state=='title'){const n=SN,b=calm?0:abs(sin(t*2.6))*.22;put(gPad,frame(add(SP,n,.03),SF,n));hopper(c,M(frame(add(SP,n,R+b+.15),SF,n),RY(sin(t)*.12-.25),S(R*1.35)))}
+  if(state=='title'){const n=SN,b=calm?0:abs(sin(t*2.6))*.22;put(gPad,frame(add(SP,n,.03),SF,n),one,0,-1);hopper(c,M(frame(add(SP,n,R+b+.15),SF,n),RY(sin(t)*.12-.25),S(R*1.35)))}
   else if(['intro','aim','pass'].includes(state)){const f=turn(bdir,nup,yaw),q=1-pow*.45,b=pow||calm?0:max(0,sin(t*4))*.1,n=underfoot(pos),m=frame(add(pos,n,b-(1-q)*R),f,n);
-    put(gPad,frame(add(pos,n,-R+.05),f,n));hopper(c,M(m,T(pow?sin(t*50)*.03*pow:0,0,0),S(R/sqrt(q),R*q,R/sqrt(q))))}
+    put(gPad,frame(add(pos,n,-R+.05),f,n),one,0,-1);hopper(c,M(m,T(pow?sin(t*50)*.03*pow:0,0,0),S(R/sqrt(q),R*q,R/sqrt(q))))}
   else if(state=='sink'||state=='result'&&P[cur]?.cup){const b=state=='sink'?abs(sin(stateT*5))*exp(-stateT*.6)*1.2:calm?0:abs(sin(t*3))*.3;hopper(c,M(frame(add(HP,HN,R+.15+b),sub(eye,HP),HN),S(R*1.3)))}
   else if(state=='settle'||state=='result'){const n=underfoot(pos);hopper(c,M(frame(pos,heading(pos,n),n),S(R*(state=='result'?1:min(1,.5+stateT*2)))))}
   else if(state=='fly'){const q=1-squash*.25,low=gNow.gap<R+.25;const up=hb.hops!=null&&!hb.roll,n=gNow.n||cu;hopper(c,up?M(frame(pos,cdir,n),RX(clamp(-dot(vel,n)*.05,-.3,.3)),S(R/sqrt(q),R*q,R/sqrt(q))):M(facing(pos,len(vel)>.3?vel:cdir,cu),RX(-spin),S(R/sqrt(q),R*q,R/sqrt(q))),!up&&!low,puff);
@@ -78,7 +101,7 @@ function skyFor(q){const s=C.sky,u=W3?nrm([eye[0],eye[1]+C.R,eye[2]]):[0,1,0];gl
 let scale=min(devicePixelRatio||1,2),slowN=0,slowT=0,lite=false; // lite: a struggling phone drops the extras, never the items
 function draw(){
   const w=floor(innerWidth*scale),h=floor(innerHeight*scale);if(w!=W||h!=Hh){cv.width=W=w;cv.height=Hh=h;fit()}
-  if(!w||!h)return;stat.draws=stat.tris=0;const items=list(),asp=w/h,fov=asp<1?1.15:.9,V=look(eye,at,cu),PV=PVm=mul(persp(fov,asp,.2,460),V);
+  if(!w||!h)return;stat.draws=stat.tris=0;const items=list(),asp=w/h,fov=asp<1?1.15:.9,V=look(eye,at,cu),PR=persp(fov,asp,.2,460),PV=PVm=(PR[9]=-lift1,mul(PR,V)),frog=frogAt(),way=zoom<.3&&inTheWay(items,frog);
   const[solid,n1]=batch(items,0),[clear,n2]=batch(glass,n1);
   gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,iData.subarray(0,n2*IS),gl.DYNAMIC_DRAW);
   for(const[m,o]of[...solid,...clear]){gl.bindVertexArray(m.a);const b=o*IS*4,z=IS*4;for(let i=0;i<4;i++)gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,z,b+i*16);gl.vertexAttribPointer(7,4,gl.FLOAT,false,z,b+64);gl.vertexAttribPointer(8,2,gl.FLOAT,false,z,b+80)}
@@ -88,14 +111,17 @@ function draw(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep.p);gl.uniformMatrix4fv(dep.u.VP,false,LS);still();
     for(const m of chunks)if(!m.dim&&!m.glow&&seen(LS,m.c,m.r))drawChunk(m);for(const b of solid)if(b[3])drawBatch(b)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(main.p);const q=main.u,s=C.sky,fz=mix(1,3,zoom);gl.uniformMatrix4fv(q.VP,false,PV);gl.uniformMatrix4fv(q.L,false,LS);skyFor(q);gl.uniform3fv(q.a0,s.a0);gl.uniform3fv(q.a1,s.a1);gl.uniform3f(q.fog,s.fog[0]*fz,s.fog[1]*fz,s.fog[2]);gl.uniform1i(q.sm,0);gl.uniform1i(q.nz,1);gl.uniform1f(q.det,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,nzT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smT);
-  for(const b of solid)drawBatch(b);
-  const vis=chunks.filter(m=>seen(PV,m.c,m.r)).map(m=>[len(sub(m.c,eye))-m.r,m]).sort((a,b)=>a[0]-b[0]);for(const[,m]of vis){still(undefined,m.glow);gl.uniform1f(q.det,lite?0:m.det||0);drawChunk(m)}gl.uniform1f(q.det,0);
-  gl.useProgram(rim.p);gl.uniformMatrix4fv(rim.u.VP,false,PV);gl.uniform3fv(rim.u.eye,eye);for(const[k,th,c]of lite?[[.0032,.1,ROLE.ink]]:[[.0021,.07,ROLE.white],[.0038,.125,ROLE.ink]]){gl.uniform2f(rim.u.th,k*(1-zoom*.5),th);gl.uniform3fv(rim.u.col,hex(c));for(const b of solid)if(b[4])drawBatch(b)} // nearest first, skip what is off screen
+  const s=C.sky,fz=mix(1,3,zoom),use=p=>{gl.useProgram(p.p);const q=p.u;gl.uniformMatrix4fv(q.VP,false,PV);gl.uniformMatrix4fv(q.L,false,LS);skyFor(q);gl.uniform3fv(q.a0,s.a0);gl.uniform3fv(q.a1,s.a1);gl.uniform3f(q.fog,s.fog[0]*fz,s.fog[1]*fz,s.fog[2]);gl.uniform1i(q.sm,0);gl.uniform1i(q.nz,1);gl.uniform1f(q.det,0);if(q.cut)gl.uniform4f(q.cut,...frog,1.9);return q};
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,nzT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smT);
+  const ground=(q,list)=>{for(const m of list){still(undefined,m.glow);gl.uniform1f(q.det,lite?0:m.det||0);drawChunk(m)}gl.uniform1f(q.det,0)};
+  const vis=chunks.filter(m=>seen(PV,m.c,m.r)).map(m=>[len(sub(m.c,eye))-m.r,m]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); // nearest first, skip what is off screen
+  const mid=lerp(eye,frog,.5),half=len(sub(frog,eye))/2,close=m=>way&&len(sub(m.c,mid))<m.r+half+4,q=use(way?mainCut:main);for(const b of solid)drawBatch(b);
+  if(way){ground(q,vis.filter(close));ground(use(main),vis.filter(m=>!close(m)))}else ground(q,vis);
+  const rm=way?rimCut:rim;gl.useProgram(rm.p);gl.uniformMatrix4fv(rm.u.VP,false,PV);gl.uniform3fv(rm.u.eye,eye);if(way)gl.uniform4f(rm.u.cut,...frog,1.9);for(const[k,th,c]of lite?[[.0032,.1,ROLE.ink]]:[[.0021,.07,ROLE.white],[.0038,.125,ROLE.ink]]){gl.uniform2f(rm.u.th,k*(1-zoom*.5),th);gl.uniform3fv(rm.u.col,hex(c));for(const b of solid)if(b[4])drawBatch(b)}
   // sky last, so it only fills the gaps
   const F=Math.tan(fov/2),r=[V[0],V[4],V[8]],u=[V[1],V[5],V[9]],z=[-V[2],-V[6],-V[10]];
-  gl.useProgram(bg.p);gl.depthMask(false);gl.uniformMatrix4fv(bg.u.VP,false,[...r.map(v=>v*F*asp),0,...u.map(v=>v*F),0,...z,0,...eye,1]);skyFor(bg.u);gl.bindVertexArray(gQuad.a);gl.drawElements(gl.TRIANGLES,3,gl.UNSIGNED_INT,0);stat.draws++;
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(main.p);for(const m of waters)if(seen(PV,m.c,m.r)){still(m.tint||[1,1,1,.88],m.glow,1.3);drawChunk(m)}for(const b of clear)drawBatch(b);gl.depthMask(true);gl.disable(gl.BLEND)}
+  gl.useProgram(bg.p);gl.depthMask(false);gl.uniformMatrix4fv(bg.u.VP,false,[...r.map(v=>v*F*asp),0,...u.map(v=>v*F),0,...z.map((v,i)=>v-u[i]*F*lift1),0,...eye,1]);skyFor(bg.u);gl.bindVertexArray(gQuad.a);gl.drawElements(gl.TRIANGLES,3,gl.UNSIGNED_INT,0);stat.draws++;
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);use(way?mainCut:main);for(const m of waters)if(seen(PV,m.c,m.r)){still(m.tint||[1,1,1,.88],m.glow,1.3);drawChunk(m)}for(const b of clear)drawBatch(b);gl.depthMask(true);gl.disable(gl.BLEND)}
 /* ---------- labels, compass and small map ---------- */
 let wayAt=[0,0];const fit=()=>{const r=$('#way svg').getBoundingClientRect();if(r.width)wayAt=[r.left+r.width/2,r.top+r.height/2]};
 addEventListener('resize',()=>{wayAt=[0,0]});
@@ -161,7 +187,7 @@ const boot=d=>{load(LEVELS[d?.lv]?d.lv:0);opts();if(d?.P?.length){({P,cur,count}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 fromLink();
 requestAnimationFrame(frame1);
-if(location.hash=='#test')window.__t={get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l){yaw=y;pow=p;setLoft(l);ui()},
+if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l){yaw=y;pow=p;setLoft(l);ui()},
   plan(y,p,l){return predict(pos,kick(bdir,nup,y,p,l,power()),0,.35,{roll:isRoll(l)})},strike,startSwing,get swing(){return{on:swingOn,s:swing,fill:hitAt(swing)}},get loft(){return loft},get s(){return{state,pos:[...pos],vel:[...vel],P,cur,taken:taken.size,dew:DEW.length,chain,used:[...used],hp:HP,lie,gust,lv,tour,jets:P[cur]?.jets,grips:P[cur]?.grips,grip:hb.grip,hops:hb.hops,ride:ride?.k,rideT:ride?.T,shotPts,feats:FE.map(f=>f.t),gap:gNow.gap}},
   put(p){P[cur].pos=p;begin()},cam(e,l,u){eye=e;at=l;cu=u;zoom=0},FE:()=>FE,poke(q){pos=[...q];vel=[0,0,0];cool=0},taxi(f){return taxiS(f,t)[0]},useGrip,useJet,get rideObj(){return ride},set lite(v){lite=v},get verts(){return chunks.reduce((a,m)=>a+m.k/3,0)},R};
 }

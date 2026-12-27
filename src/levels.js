@@ -26,7 +26,7 @@ const LEVELS=[
   stones:[[9,-24,1.3],[-10,-38,1.6],[6,32,1.1]],
   jelly:[[5,20,1.7],[-6,-13,1.6],[12,-25,1.6]],dish:[[-9,-12,9]],rings:[[-5,6,13,9,-35]],rock:{x:4,z:-33,a:6,s:.75},
   trails:[[0,46,.36,.72,1],[0,46,-.12,.98,1],[3,25,-.05,.8,1],[17,6,0,.72,1],[15,-17,0,.5,2]]},
-{id:'push',kind:'space',name:'Push and Pull',par:3,stars:[500,850,1250],idea:'Striped planets push you away. The sun pulls hard, so swing round it.',G:13,V:17,
+{id:'push',kind:'space',name:'Push and Pull',par:4,stars:[500,900,1300],idea:'Striped planets push you away. The sun pulls hard, so swing round it.',G:13,V:17,
   sky:{k:[[.42,.06,.36],[.08,.10,.40],[1,.45,.20],[.95,.22,.55],[.35,.55,1]],lo:-1,hi:1,neb:1,star:1,a0:[.70,.36,.52],a1:[.60,.58,.95],fog:[70,240,.55]},
   planets:[
     {c:[0,0,0],r:6,k:['#2f9c86','#288e7a','#66c2a0'],th:'jungle'},{c:[-18,1,-24],r:4.8,k:['#c4924f','#b68443','#dcb87c'],th:'desert'},{c:[18,-2,-27],r:4.8,k:['#a263b8','#9457aa','#c898d8'],th:'shroom'},
