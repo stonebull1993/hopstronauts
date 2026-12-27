@@ -179,8 +179,9 @@ const {sin,cos,PI,max,min,abs,hypot,exp,sqrt,atan2,random,floor}=Math;
 const clamp=(v,a,b)=>max(a,min(b,v)), mix=(a,b,t)=>a+(b-a)*t, sst=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-/* ---------- online play settings: the public Firebase details of the game's own project. null = online play is off ---------- */
-const FIREBASE=null;
+/* ---------- online play settings: the public Firebase details of the game's own project. null = online play is off ----------
+   These only say which project to talk to; every player's browser receives them. database.rules.json is what protects the data. */
+const FIREBASE={apiKey:'AIzaSyBeX8W-jx1MnJN2TtDSwTcElMUgJTTGz38',authDomain:'hopstronauts.firebaseapp.com',databaseURL:'https://hopstronauts-default-rtdb.firebaseio.com',projectId:'hopstronauts',storageBucket:'hopstronauts.firebasestorage.app',messagingSenderId:'1028387261189',appId:'1:1028387261189:web:433dcd8336d361059f856c'};
 /* ---------- levels: everything a level designer would edit ----------
    space: hop between tiny planets.   world: play across the surface of one big planet.
    On world levels, places are [x, z] in metres: x is right, and the course runs from +z to -z. */
