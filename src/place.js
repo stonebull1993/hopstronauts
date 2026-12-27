@@ -13,17 +13,21 @@ const up3=(x,z)=>{const b=x/C.R,a=-z/C.R;return[sin(b),cos(b)*cos(a),-cos(b)*sin
 const coords=p=>{const d=nrm([p[0],p[1]+C.R,p[2]]);return[Math.asin(d[0])*C.R,-atan2(-d[2],d[1])*C.R]};
 const surfAt=(x,z,h=0)=>{const n=up3(x,z),r=C.R+land(x,z)+h;return[n[0]*r,n[1]*r-C.R,n[2]*r]};
 function pathGap(x,z){let g=1e9;for(let i=0;i<C.path.length-1;i++){const[a,b]=C.path[i],[c,d]=C.path[i+1],u=clamp(((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);g=min(g,hypot(x-a-u*(c-a),z-b-u*(d-b)))}return g}
-function land(x,z){ // ground height
+// buildings: [left, right, far, near, roof height, wall colour]. The roof is ground; the sides are walls
+const roofAt=(x,z)=>{let h=null;for(const b of C.blocks||[])if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&(h==null||b[4]>h))h=b[4];return h};
+const land=(x,z)=>C.blocks?roofAt(x,z)??street(x,z):street(x,z);
+function street(x,z){ // height of the open ground
   let y=C.H(x,z);const e=max(0,abs(x)-22);y+=e*e*.07;
   const[sx,sz]=C.start,[hx,hz]=C.hatch,ds=hypot(x-sx,z-sz),dh=hypot(x-hx,z-hz);
   if(ds<11)y=mix(1.6,y,sst(4,11,ds));if(dh<17)y=mix(.9+min(dh,14)*.07,y,sst(7,17,dh));
   for(const s of C.sand||[]){const q=oval(x,z,s);if(q<1.6)y-=.55*(1-sst(.3,1.6,q))}
   for(const f of FLAT){const d=hypot(x-f[0],z-f[1]);if(d<f[2]+3)y=mix(f[3],y,sst(f[2],f[2]+3,d))} // level ground under discs, posts and seesaws
   for(const p of C.ponds||[]){const q=oval(x,z,p.o);if(q<1.5)y=mix(p.y-2,y,sst(.45,1.5,q))}
+  for(const[a,b,r,h]of C.isles||[]){const d=hypot(x-a,z-b);if(d<r*1.5)y=max(y,mix(h,-4,sst(r*.72,r*1.5,d)))} // islands
   const out=max(sst(30,33.5,abs(x)),sst(C.start[1]+12,C.start[1]+16,z),sst(-C.hatch[1]+14,-C.hatch[1]+18,-z));return mix(y,-6,out)}
 const inPond=(x,z)=>(C.ponds||[]).find(p=>oval(x,z,p.o)<1.35);
-function kindAt(x,z){if((C.sand||[]).some(s=>oval(x,z,s)<1))return'sand';if((C.ice||[]).some(s=>oval(x,z,s)<1))return'ice';if(hypot(x-C.hatch[0],z-C.hatch[1])<10||hypot(x-C.start[0],z-C.start[1])<6||pathGap(x,z)<C.wide)return'fair';return'moss'}
-function slope(x,z){const e=.25,b=x/C.R,a=-z/C.R,E=[cos(b),-sin(b)*cos(a),sin(b)*sin(a)],F=[0,-sin(a),-cos(a)],gx=(land(x+e,z)-land(x-e,z))/(2*e),gz=(land(x,z+e)-land(x,z-e))/(2*e);return nrm(add(add(up3(x,z),E,-gx),F,gz))}
+function kindAt(x,z){if(C.blocks&&roofAt(x,z)!=null)return'fair';if((C.sand||[]).some(s=>oval(x,z,s)<1))return'sand';if((C.ice||[]).some(s=>oval(x,z,s)<1))return'ice';if((C.isles||[]).some(i=>hypot(x-i[0],z-i[1])<i[2]*1.2)||hypot(x-C.hatch[0],z-C.hatch[1])<10||hypot(x-C.start[0],z-C.start[1])<6||pathGap(x,z)<C.wide)return'fair';return'moss'}
+function slope(x,z){if(C.blocks)return up3(x,z);const e=.25,b=x/C.R,a=-z/C.R,E=[cos(b),-sin(b)*cos(a),sin(b)*sin(a)],F=[0,-sin(a),-cos(a)],gx=(land(x+e,z)-land(x-e,z))/(2*e),gz=(land(x,z+e)-land(x,z-e))/(2*e);return nrm(add(add(up3(x,z),E,-gx),F,gz))}
 // power kept, rolling drag, holding friction, bounce, speed kept on landing
 const FEEL={fair:[1,1.2,2.6,.36,.8],moss:[.85,3.2,6.5,.2,.6],sand:[.62,9,13,.04,.25],ice:[1,.22,.5,.3,.95],rock:[1,1.9,3,.34,.68],stone:[1,1.6,3.5,.2,.8]};
 const near=p=>{if(W3){const[x,z]=coords(p),b=bridgeAt(x,z);return{i:0,gap:hypot(p[0],p[1]+C.R,p[2])-C.R-(b??land(x,z)),n:up3(x,z),x,z,b:b!=null}}
@@ -32,7 +36,11 @@ const heading=(p,n)=>flat(sub(HP,p),n);
 const fresh=()=>add(SP,SN,R);
 /* solid things: rods with round ends (a tree trunk, a stretch of slide, a boulder), filed by place so a lookup is instant */
 const HARD=new Map(),CELL=4,cell=(x,y,z)=>floor(x/CELL)+','+floor(y/CELL)+','+floor(z/CELL);let SOFT=[];
-const HITS={tree:['Hits a tree',.25],hut:['Hits a hut',.35],rock:['Hits a rock',.5],post:['Hits a post',.45],tube:['Bounces off the slide',.6]};
+// the sides of buildings: push the frog back out and bounce it off
+function wallHit(p,v){if(!W3||!C.blocks)return null;const[x,z]=coords(p),y=hypot(p[0],p[1]+C.R,p[2])-C.R;
+  for(const b of C.blocks){if(y>b[4]+R*.2)continue;const d=[x-b[0]+R,b[1]+R-x,z-b[2]+R,b[3]+R-z],m=min(...d);if(m<=0||m>1.3)continue;const k=d.indexOf(m),B=x/C.R,A=-z/C.R,E=[cos(B),-sin(B)*cos(A),sin(B)*sin(A)],F=[0,sin(A),cos(A)],n=(k<2?E:F).map(q=>k%2?q:-q),vn=dot(v,n);
+    return{p:add(p,n,m),v:vn<0?add(v,n,-1.42*vn):v,n,vn:min(0,vn),s:WALL}}return null}
+const WALL={kind:'wall'},HITS={wall:['Hits a wall',.42],belt:['Hits an escalator',.4],tree:['Hits a tree',.25],hut:['Hits a hut',.35],rock:['Hits a rock',.5],post:['Hits a post',.45],tube:['Bounces off the slide',.6]};
 function solid(a,b,r,kind){a=[...a];b=[...b];const o={a,b,r,kind,e:HITS[kind][1]},m=r+R+.3,lo=a.map((v,i)=>floor((min(v,b[i])-m)/CELL)),hi=a.map((v,i)=>floor((max(v,b[i])+m)/CELL));
   for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const k=x+','+y+','+z,l=HARD.get(k);l?l.push(o):HARD.set(k,[o])}}
 // bounce a moving frog off whatever solid thing it has just touched. A frog that starts out inside something is let out, not flung
