@@ -2,29 +2,29 @@
 const txt=(e,s)=>{e=$(e);if(e.textContent!=s)e.textContent=s};
 function ui(){
   const play=!['title','result','pass'].includes(state),full=set_.hud=='full';
-  $('#title').hidden=state!='title';$('#result').hidden=state!='result';$('#pass').hidden=state!='pass';$('#hud').hidden=!play;$('#pause').hidden=!paused;
-  if(state=='title')drawLevels();
-  if(!P[cur])return;const c=TEAM[cur],p=P[cur],solo=P.length<2;
-  $('#who i').style.background=c.a;txt('#who span',c.n);txt('#pts',p.pts);$('#pts').hidden=!full;
+  $('#title').hidden=state!='title'||lobby;$('#online').hidden=state!='title'||!lobby;$('#result').hidden=state!='result';$('#pass').hidden=state!='pass';$('#hud').hidden=!play;$('#pause').hidden=!paused;
+  if(state=='title'){lobby?drawLobby():drawLevels()}$('#redo').hidden=!!ON;txt('#quit',ON?'Leave room':'All levels');$('#skip').hidden=!ON?.canSkip();
+  if(!P[cur])return;const c=TEAM[cur],p=P[cur],solo=P.length<2&&!ON;
+  $('#who i').style.background=c.a;txt('#who span',who(cur));$('#others').innerHTML=P.length<2?'':P.map((q,i)=>i==cur?'':`<span><i style="background:${TEAM[i].a}"></i>${q.pts}</span>`).join('');txt('#pts',p.pts);$('#pts').hidden=!full;
   $('#shots').innerHTML=Array.from({length:C.shots0},(_,i)=>`<b class="${i<p.shots?'':'x'}"></b>`).join('');$('#shots').setAttribute('aria-label',p.shots+' shots left');txt('#par','Par '+C.par);
   $('#prog').hidden=!solo||!full;if(solo)$('#prog').innerHTML=C.stars.map((s,i)=>`<i><b style="width:${clamp((p.pts-(C.stars[i-1]||0))/(s-(C.stars[i-1]||0)),0,1)*100}%"></b></i>`).join('');
   $('#chain').hidden=chain<2||state=='aim'||state=='intro';txt('#chain','×'+chain);
   $('#lookbar').hidden=!looking;$('#mini').hidden=!full||looking||state=='intro'||state=='sink';$('#wind').hidden=!C.wind||state=='intro'||state=='sink';
-  $('#loft').hidden=state!='aim'||looking||swingOn;$('#undo').hidden=!swingOn;$('#power').hidden=state!='aim'||!pow;$('#power').classList.toggle('swing',swingOn);
+  $('#loft').hidden=state!='aim'||looking||swingOn||remote;$('#undo').hidden=!swingOn;$('#power').hidden=state!='aim'||!pow||remote;$('#power').classList.toggle('swing',swingOn);
   $('#jets').innerHTML=[0,1].map(i=>`<b class="${i<p.jets?'':'x'}"></b>`).join('')+[0,1].map(i=>`<i class="${i<p.grips?'':'x'}"></i>`).join('');$('#jets').setAttribute('aria-label',`Jetpack: ${p.jets} left. Grip boots: ${p.grips} left`);
-  $('#acts').hidden=state!='fly'||looking;txt('#jet small',p.jets?p.jets+' left':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim')setLoft(loft);
+  $('#acts').hidden=state!='fly'||looking||remote;txt('#jet small',p.jets?p.jets+' left':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim'&&!remote)setLoft(loft);
   $('#last').hidden=!lastPow||swingOn;$('#last').style.left=lastPow*100+'%';
-  $('#lie').hidden=looking||state!='aim'||!W3||power()==1&&lie!='ice'||pow>0;if(W3)txt('#lie',C.ground[lie]+(power()<1?`: ${Math.round((1-power())*100)}% less power`:': you will slide'));
+  $('#lie').hidden=looking||remote||state!='aim'||!W3||power()==1&&lie!='ice'||pow>0;if(W3)txt('#lie',C.ground[lie]+(power()<1?`: ${Math.round((1-power())*100)}% less power`:': you will slide'));
   $('#brief').hidden=state!='intro';if(state=='intro'){txt('#brief b',C.name);txt('#brief small',`Par ${C.par}. ${C.idea}`)}
-  const tip=looking?'Drag to look around. Pinch to zoom.':{intro:'Tap to start',aim:pow?'':p.shots==C.shots0?'Drag down to pull back, slide to aim. Push back up to cancel.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
+  const tip=looking?'Drag to look around. Pinch to zoom.':remote?ON.tip():{intro:'Tap to start',aim:pow?'':p.shots==C.shots0?'Drag down to pull back, slide to aim. Push back up to cancel.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
   if(tip||state!='aim')txt('#tip',tip);$('#tip').hidden=!tip&&!(state=='aim'&&pow);
-  if(state=='pass')txt('#pass h2',c.n+"'s turn")}
-function drawLevels(){$('#levels').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==lv}" class="${l.kind}"><b>${l.name}</b><small>${l.kind=='space'?'Space':'Planet'}, par ${l.par}</small><em aria-label="${starsFor(l,best[l.id]).split('★').length-1} of 3 stars">${starsFor(l,best[l.id])}</em></button>`).join('')}
+  if(state=='pass')txt('#pass h2',who(cur)+"'s turn")}
+function drawLevels(box='#levels'){$(box).innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==lv}" class="${l.kind}"><b>${l.name}</b><small>${l.kind=='space'?'Space':'Planet'}, par ${l.par}</small><em aria-label="${starsFor(l,best[l.id]).split('★').length-1} of 3 stars">${starsFor(l,best[l.id])}</em></button>`).join('')}
 $('#levels').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.i==lv)return;load(+b.dataset.i);drawLevels();$('#levels').children[lv].focus({preventScroll:true})};
 $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;count=+b.dataset.n;for(const q of $('#count').children)q.setAttribute('aria-pressed',q==b);txt('#modeText',count<2?'Solo: chase three stars.':`${count} players take turns on one phone.`)};
 const pause=v=>{if(['title','result','pass'].includes(state))v=false;if(v)letGo();paused=v;ui()};
-$('#play').onclick=()=>{wake();start(count)};$('#again').onclick=()=>{wake();start(count)};$('#next').onclick=()=>{wake();load(lv+1);start(count,true)};
-$('#menu').onclick=$('#quit').onclick=()=>{paused=false;pos=fresh();nup=SN;set('title')};$('#ready').onclick=()=>{wake();set('aim')};
+$('#play').onclick=()=>{wake();start(count)};$('#again').onclick=()=>{wake();if(ON)return ON.begin(lv);start(count)};$('#next').onclick=()=>{wake();if(ON)return ON.begin(lv+1);load(lv+1);start(count,true)};
+$('#menu').onclick=$('#quit').onclick=e=>{paused=false;if(ON)return e.currentTarget.id=='menu'&&ON.lead()?ON.toLobby():ON.leave();pos=fresh();nup=SN;set('title')};$('#ready').onclick=()=>{wake();set('aim')};
 $('#resume').onclick=()=>pause(false);$('#redo').onclick=()=>{wake();start(count)};
 const opts=()=>{txt('#sound',loud?'On':'Off');txt('#hudset',set_.hud=='full'?'Full':'Clean');txt('#guide',set_.guide=='full'?'Full path':'Half path');txt('#meter',set_.meter=='on'?'On':'Off');try{localStorage.setItem('hopstronauts.set',JSON.stringify(set_))}catch{}};
 $('#sound').onclick=()=>{loud=!loud;wake();opts()};$('#hudset').onclick=()=>{set_.hud=set_.hud=='full'?'clean':'full';opts();ui()};$('#meter').onclick=()=>{set_.meter=set_.meter=='on'?'off':'on';opts()};$('#guide').onclick=()=>{set_.guide=set_.guide=='full'?'half':'full';opts()};
@@ -39,7 +39,7 @@ let pressed=-1e9;const press=(id,fn)=>{const b=$(id);
   b.onpointerup=e=>{const hit=document.elementFromPoint(e.clientX,e.clientY);if(pinch||!hit||!b.contains(hit))return;pressed=performance.now();fn(hit)};
   b.onclick=e=>{if(performance.now()-pressed>500)fn(e.target)}};
 press('#mini',()=>setLook(true));press('#back',()=>setLook(false));press('#home',()=>{mz=1;pan=[0,0]});press('#aimhome',()=>{yaw=0});
-press('#undo',()=>letGo());press('#jet',()=>useJet());press('#grip',()=>useGrip());
+press('#undo',()=>letGo());press('#skip',()=>ON?.skip());press('#jet',()=>useJet());press('#grip',()=>useGrip());
 for(const id of['#guidebook','#book2'])$(id).onclick=()=>{$('#help').hidden=false;$('#helpok').focus()};$('#helpok').onclick=()=>{$('#help').hidden=true};press('#stop',()=>pause(true));
 // the little course map: planets or terrain from above
 const flatXZ=p=>W3?coords(p):[p[0],p[2]];

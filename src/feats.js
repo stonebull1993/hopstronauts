@@ -86,7 +86,7 @@ function board(f){
   else if(f.t=='seesaw'){
     if(q[1]>0){f.tilt=1;pos=seesawEnd(f,1);gadget(f.id,50,'Take a seat');note(200,.2,'sine',120,.2);nup=near(pos).n;ride=null;ringCheck();return set('settle')}
     f.tilt=-1;pos=seesawEnd(f,-1);const seat=seesawEnd(f,1),r=P.findIndex((p,i)=>i!=cur&&!p.done&&len(sub(p.pos,seat))<1.7);gadget(f.id,50,'Seesaw');
-    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)));if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];gain(100,`You launched ${TEAM[r].n}!`)}}}
+    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)));if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];ON?.tell('l',[r,f.i]);gain(100,ON?`${who(cur)} launched ${who(r)}!`:`You launched ${TEAM[r].n}!`)}}}
   set('ride')}
 // where a launched rival ends up, or null if that would send them into trouble
 function glide(p,v){const o=[],h=1/120,b={hops:null};let g=near(p),still=0;for(let i=0;i<900;i++){v=add(v,pull(p,g),h);p=add(p,v,h);g=near(p);if(i%2==0)o.push(p);if(splashAt(g)||offCourse(g)||!W3&&(g.gap>14||PL[g.i].sun||PL[g.i].push))return null;

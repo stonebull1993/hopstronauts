@@ -2,7 +2,7 @@
 # Joins the files in src/ into index.html, the one page the website serves.
 set -e
 cd "$(dirname "$0")"
-( cat src/page.html src/levels.js; echo
+( cat src/page.html src/config.js src/levels.js; echo
   cat src/kit.js src/render.js src/place.js src/items.js src/props.js src/sound.js src/logic.js \
-      src/feats.js src/iface.js src/gestures.js src/build_world.js src/drawing.js ) > index.html
+      src/feats.js src/iface.js src/gestures.js src/build_world.js src/online.js src/drawing.js ) > index.html
 echo "Built index.html ($(wc -c < index.html) bytes)"

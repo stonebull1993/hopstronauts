@@ -13,6 +13,7 @@ addEventListener('pointerdown',e=>{wake();if(paused||$('#hud').hidden)return;con
   if(!field||touch.size>1||pinch)return;
   if(looking){drag={map:1,id:e.pointerId,x:e.clientX,y:e.clientY};return} // map open: a finger only moves the view
   if(state=='intro')return set('aim');
+  if(remote)return; // someone else's shot: look, pinch and pause still work
   if(state=='ride'&&ride.k=='bloom'){drag={steer:1,id:e.pointerId,x:e.clientX,y:e.clientY,far:0};return}
   if(state=='fly'||state=='dish'||state=='ride'){const x=e.clientX;tapT=setTimeout(()=>tapAir(x),70);return} // brief wait, in case a pinch is starting
   if(state=='aim'&&swingOn){const s=swing;tapT=setTimeout(()=>strike(s),70);return} // the moment you touch is what counts
@@ -30,12 +31,12 @@ const lift=(e,ok)=>{touch.delete(e.pointerId);if(!touch.size)pinch=null;if(!look
 addEventListener('pointerup',e=>lift(e,true));addEventListener('pointercancel',e=>lift(e,false));cv.oncontextmenu=e=>e.preventDefault();
 cv.addEventListener('wheel',e=>{e.preventDefault();if(looking)mapZoom(mz*2**(e.deltaY*.002));else if(e.deltaY>0&&LIVE.includes(state))setLook(true)},{passive:false});
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
-addEventListener('keydown',e=>{if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;
+addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;
   if(k==' '&&!looking){e.preventDefault();if(paused)return;wake();if(state=='intro')set('aim');else if(state=='aim'){if(swingOn)strike();else if(pow>.02)set_.meter=='on'?startSwing():launch()}else tapAir();return}
   if(state=='fly'&&(k=='g'||k=='j'))return k=='g'?useGrip():useJet();
-  if(state=='ride'&&(k=='ArrowLeft'||k=='ArrowRight')){const s=k=='ArrowLeft'?-1:1;ride.k=='bloom'?ride.steer=ride.steer==s?0:s:tapAir(s<0?0:innerWidth);return}
+  if(state=='ride'&&!remote&&(k=='ArrowLeft'||k=='ArrowRight')){const s=k=='ArrowLeft'?-1:1;ride.k=='bloom'?ride.steer=ride.steer==s?0:s:tapAir(s<0?0:innerWidth);return}
   if(k=='Escape'&&looking)return setLook(false);if(k=='Escape'||k=='p')return pause(!paused);if(paused)return;
   if((k=='m'||k=='M')&&LIVE.includes(state))return setLook(!looking);
   if(looking){const d={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[k];if(d||k==' ')e.preventDefault();if(d)slide(...d);else if(k=='+'||k=='=')mapZoom(mz*.8);else if(k=='-')mapZoom(mz*1.25);return}
-  if(state!='aim'||swingOn)return;if(k=='ArrowLeft')yaw=max(-PI,yaw-.03);else if(k=='ArrowRight')yaw=min(PI,yaw+.03);else if(k=='ArrowUp')pow=min(1,pow+.04);else if(k=='ArrowDown')pow=max(0,pow-.04);else if(k=='q'||k=='e'){setLoft(loft+(k=='e'?5:-5));peek=1.8}else return;e.preventDefault();$('#power i').style.width=pow*100+'%';ui()});
+  if(state!='aim'||swingOn||remote)return;if(k=='ArrowLeft')yaw=max(-PI,yaw-.03);else if(k=='ArrowRight')yaw=min(PI,yaw+.03);else if(k=='ArrowUp')pow=min(1,pow+.04);else if(k=='ArrowDown')pow=max(0,pow-.04);else if(k=='q'||k=='e'){setLoft(loft+(k=='e'?5:-5));peek=1.8}else return;e.preventDefault();$('#power i').style.width=pow*100+'%';ui()});
 
