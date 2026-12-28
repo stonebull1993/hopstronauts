@@ -6,10 +6,10 @@ const slide=(dx,dy)=>{const m=C.map,k=mapSize()*2/innerHeight;pan=[clamp(pan[0]-
 const CLOSE=.32,mapZoom=v=>{mz=clamp(v,CLOSE,1);if(mz>.97)pan=pan.map(v=>v*.8)};
 const spread=()=>{const[a,b]=[...touch.values()];return max(20,hypot(a.x-b.x,a.y-b.y))};
 const letGo=()=>{const had=swingOn||pow!=setPow;drag=null;swingOn=false;if(had){pow=setPow;$('#power i').style.width=pow*100+'%';showShot();ui()}};
-const go=()=>{if(state=='aim'&&!remote&&!looking&&!swingOn&&pow>.02){follow=null;set_.meter=='on'?startSwing():launch()}};
+const go=()=>{if(state=='aim'&&!theirs()&&!looking&&!swingOn&&pow>.02){follow=null;set_.meter=='on'?startSwing():launch()}};
 // Follow: the camera travels along the planned arc. u is how far along it is, 0 = the dog, 1 = the landing. The thumb drives it: up is forward, down is back.
 // A plain tap flies there by itself. A shot that was pulled moves onto the sliders first, so nothing is lost
-const canFollow=()=>state=='aim'&&!remote&&!looking&&pow>.02;
+const canFollow=()=>state=='aim'&&!theirs()&&!looking&&pow>.02;
 const startFollow=auto=>{if(!canFollow())return;if(swingOn){swingOn=false;setPow=pow}follow={u:0,v:0,auto};focus=null;note(420,.3,'sine',840,.12);ui()};
 const toggleFollow=()=>{if(follow){follow=null;ui()}else startFollow(true)};
 const scrub=dy=>{if(!follow)return;follow.auto=false;follow.u=clamp(follow.u-dy/min(innerHeight*.42,340),0,1);if(!slid){slid=true;keep('slid',1);ui()}};
@@ -21,6 +21,7 @@ addEventListener('pointerdown',e=>{wake();if(paused||$('#hud').hidden)return;con
   if(!field||touch.size>1||pinch)return;
   if(looking){drag={map:1,id:e.pointerId,x:e.clientX,y:e.clientY};return} // map open: a finger only moves the view
   if(state=='intro')return afterIntro();
+  if(botTurn()){fast=!fast;return ui()} // a tap speeds a computer player up
   if(remote)return; // someone else's shot: look, pinch and pause still work
   if(state=='ride'&&(ride.k=='bloom'||ride.k=='swim')){drag={steer:1,id:e.pointerId,x:e.clientX,y:e.clientY,far:0};return}
   if(state=='fly'||state=='dish'||state=='ride'){const x=e.clientX;tapT=setTimeout(()=>tapAir(x),70);return} // brief wait, in case a pinch is starting
@@ -41,8 +42,8 @@ const lift=(e,ok)=>{touch.delete(e.pointerId);if(!touch.size)pinch=null;if(!look
 addEventListener('pointerup',e=>lift(e,true));addEventListener('pointercancel',e=>lift(e,false));document.oncontextmenu=e=>{if(!e.target.matches?.('input'))e.preventDefault()};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(looking)mapZoom(mz*2**(e.deltaY*.002));else if(e.deltaY>0&&LIVE.includes(state))setLook(true)},{passive:false});
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
-addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;
-  if(k==' '&&!looking){e.preventDefault();if(paused)return;wake();if(state=='intro')afterIntro();else if(state=='aim'){if(swingOn)strike();else go()}else tapAir();return}
+addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;if(theirs()&&![' ','m','M','p','Escape'].includes(k)&&!looking)return;
+  if(k==' '&&!looking){e.preventDefault();if(paused)return;wake();if(state=='intro')afterIntro();else if(botTurn()){fast=!fast;ui()}else if(state=='aim'){if(swingOn)strike();else go()}else tapAir();return}
   if(state=='aim'&&k=='f'&&!e.repeat)return toggleFollow();if(state=='fly'&&k=='g')return useGrip();if(state=='fly'&&k=='j'&&!e.repeat)return void useJet();
   if(state=='ride'&&!remote&&(k=='ArrowLeft'||k=='ArrowRight')){const s=k=='ArrowLeft'?-1:1;ride.k=='bloom'||ride.k=='swim'?ride.steer=ride.steer==s?0:s:tapAir(s<0?0:innerWidth);return}
   if(k=='Escape'&&looking)return setLook(false);if(k=='Escape'||k=='p')return pause(!paused);if(paused)return;

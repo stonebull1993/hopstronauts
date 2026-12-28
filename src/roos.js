@@ -162,10 +162,12 @@ function design(kind,air,team){const c={...PAL[kind]},m=new Mesh(),P=[],g=new Me
   return{body:up(m.sculpt(P,window.FINE||.085)),glass:up(g),face}}
 /* faces. brow: how far the inner and outer ends move up, for [left, right]. eye: size. Every mood has its own little mesh, made when first needed */
 const MOOD={calm:{brow:[[0,0],[0,0]],mouth:'smile'},focus:{brow:[[-.07,.03],[-.07,.03]],eye:.88,mouth:'tongue'},thrill:{brow:[[.12,.1],[.12,.1]],eye:1.15,mouth:'open'},mad:{brow:[[-.13,.08],[-.13,.08]],eye:.92,lid:.35,mouth:'frown'},sad:{brow:[[.12,-.06],[.12,-.06]],mouth:'frown'},
-  happy:{brow:[[.08,.05],[.08,.05]],shut:1,mouth:'open'},blink:{brow:[[0,0],[0,0]],shut:-1,mouth:'smile'},sleepy:{brow:[[.03,-.03],[.03,-.03]],lid:.62,mouth:'smile'},smirk:{brow:[[-.06,.02],[.11,.13]],mouth:'smirk'}};
+  happy:{brow:[[.08,.05],[.08,.05]],shut:1,mouth:'open'},blink:{brow:[[0,0],[0,0]],shut:-1,mouth:'smile'},sleepy:{brow:[[.03,-.03],[.03,-.03]],lid:.62,mouth:'smile'},smirk:{brow:[[-.06,.02],[.11,.13]],mouth:'smirk'},
+  bark:{brow:[[-.07,.08],[-.07,.08]],eye:1.05,mouth:'open'},howl:{brow:[[.13,-.06],[.13,-.06]],shut:-1,mouth:'open'},dizzy:{brow:[[.1,.02],[-.03,.1]],cross:1,mouth:'tongue'}};
 function makeFace(f,mood){const o=MOOD[mood],m=new Mesh(),ink='#1d1147',r=f.r*(o.eye||1);
   [-1,1].forEach((s,k)=>{const x=s*f.x,z=f.z,[a,b]=o.brow[k];
-    if(o.shut)m.tube([-1,-.5,0,.5,1].map(u=>[x+u*r,f.y+(1-u*u)*r*.7*o.shut-(o.shut>0?r*.1:-r*.3),z-r*(.62-.18*u*u)]),.032,ink,6);
+    if(o.cross)for(const q of[-1,1])m.tube([[x-r*.85,f.y-q*r*.85,z-r*.5],[x,f.y,z-r*.66],[x+r*.85,f.y+q*r*.85,z-r*.5]],.045,ink,6);
+    else if(o.shut)m.tube([-1,-.5,0,.5,1].map(u=>[x+u*r,f.y+(1-u*u)*r*.7*o.shut-(o.shut>0?r*.1:-r*.3),z-r*(.62-.18*u*u)]),.032,ink,6);
     else{m.ball(M(T(x,f.y,z),S(r,r*1.18,r*.62)),f.iris?'#ffffff':ink,14,10);if(f.soft){m.ball(M(T(x,f.y,z-r*.1),S(r*.98,r*1.1,r*.6)),f.iris,14,10);m.ball(M(T(x,f.y,z-r*.34),S(r*.68,r*.78,r*.44)),'#2a1410',12,9)}else if(f.slit){m.ball(M(T(x,f.y,z-r*.12),S(r*.94,r*1.1,r*.58)),f.iris,14,10);m.ball(M(T(x,f.y,z-r*.5),S(r*.2,r*.86,r*.3)),ink,10,8)}else if(f.iris){m.ball(M(T(x-s*r*.08,f.y,z-r*.22),S(r*.74,r*.86,r*.5)),f.iris,12,8);m.ball(M(T(x-s*r*.08,f.y,z-r*.42),S(r*.42,r*.52,r*.38)),ink,10,7)}
       m.ball(M(T(x-r*.28,f.y+r*.42,z-r*(f.iris?.72:.5)),S(r*.33)),'#ffffff',8,6);m.ball(M(T(x+r*.3,f.y-r*.4,z-r*.52),S(r*.16)),'#ffffff',6,5);
       if(o.lid){const h=r*1.18*o.lid*2;m.lathe(M(T(x,f.y+r*1.24-h,z-.004),S(r*1.1,1,r*.78)),[[1,0],[1,.01],[.86,h*.5],[.5,h*.85],[0,h]],f.fur,16)}

@@ -29,7 +29,7 @@ const PROP={
   planter(w,m,s,p){w.box(m,.62*s,.42*s,.34*s,'#8f86a8');for(let j=-1;j<2;j++)w.ball(M(m,T(j*.38*s,.56*s,0),S(.27*s)),j?'#4f9a78':'#62ad88',7,5)},
   hut(w,m,s,p){w.lathe(M(m,S(.75*s,.8*s,.75*s)),[[1,0],[1,1]],p[5],10);w.lathe(M(m,T(0,.75*s,0),S(1.05*s,.8*s,1.05*s)),[[0,0],[1,0],[.45,.55],[0,1]],[p[0],p[0],p[1],p[1]],10);w.box(M(m,T(0,0,-.72*s)),.2*s,.46*s,.06*s,p[3]);w.ball(M(m,T(.42*s,.45*s,-.62*s),S(.12*s,.12*s,.05*s)),'#fff0c0',7,4);w.box(M(m,T(.4*s,1*s,.1*s)),.09*s,.5*s,.09*s,p[4])}
 };
-for(const k in TALL){const f=PROP[k];PROP[k]=(w,m,s,p)=>{const b=TALL[k](s),[y,r]=b.at(-1);tall(w,m,...b);if(k=='hut'||y+r>=2)k=='arch'?solidArch(m,s):solid(up2(m,.2),up2(m,y),b[0][1]*.82,k=='hut'?'hut':k=='spire'||k=='cactus'?'rock':'tree');else SOFT.push({p:up2(m,y*.6),r:r+.2,c:p[1]});f(w,m,s,p);w.tag()}}
+for(const k in TALL){const f=PROP[k];PROP[k]=(w,m,s,p)=>{const b=TALL[k](s),[y,r]=b.at(-1);tall(w,m,...b);if(k=='hut'||y+r>=2)k=='arch'?solidArch(m,s):solid(up2(m,.2),up2(m,y),b[0][1]*.82,k=='hut'?'hut':k=='kennel'?'house':k=='spire'||k=='cactus'?'rock':'tree');else SOFT.push({p:up2(m,y*.6),r:r+.2,c:p[1]});f(w,m,s,p);w.tag()}}
 const solidArch=(m,s)=>{for(const x of[-1.1,1.1]){const o=[0,1,2].map(e=>m[12+e]+m[e]*x*s);solid(o,[0,1,2].map(e=>o[e]+m[4+e]*.8*s),.3*s,'rock')}};
 const palette=(k,trunk='#7a5140')=>[shade(k[1],-.34),shade(k[0],-.14),shade(k[2]||k[0],.12),trunk,shade(k[0],-.5),shade(k[2]||k[0],.5)];
 const THEMES={meadow:['tuft','tuft','tuft','bush','puff','pebbles','log','hut'],desert:['cactus','cactus','arch','pebbles','spire','crater'],shroom:['shroom','shroom','tuft','pebbles','fern'],rock:['crater','crater','spire','pebbles','pebbles'],jungle:['fern','fern','puff','bush','tuft','log'],snow:['pine','pine','pebbles','spire','bush'],town:['hut','hut','tuft','bush','puff','pebbles'],city:['bush','planter','lamp','planter','tuft'],light:['puff','puff','tuft','shroom','pebbles']};
@@ -121,13 +121,18 @@ function buildWorld(){
 }
 /* the gravity map: lines of equal pull round every planet, like height lines on a hiking map. Packed close together = pulls hard */
 const PULL=[[1.6,'#4fd8ff',.09],[3,'#7fa2ff',.12],[6,'#ffd23c',.15],[11,'#ff8a2a',.19],[18,'#ff3d8b',.24]],pullTint=g=>g<9?PULL[0][1]:g<18?PULL[2][1]:PULL[4][1];
-function fieldMap(){const w=new Mesh(),y=C.field,m=C.map,s=.8,x0=m.c[0]-m.w-6,z0=m.c[2]-m.l-6,nx=floor((m.w*2+12)/s),nz=floor((m.l*2+12)/s),g=new Float32Array((nx+1)*(nz+1)),P0=(i,j)=>[x0+i*s,y,z0+j*s];
+// the sheet the lines are drawn on. It runs through the middle of every planet, rising and falling between them
+const fieldY=(x,z)=>{if(C.sling)return C.field;let a=0,b=0;for(const q of PL){const w=1/((x-q.c[0])**2+(z-q.c[2])**2+1)**2;a+=w*q.c[1];b+=w}return a/b};
+// Gravity on or off, for any space level. auto: only where the level is about gravity. Trick shots always decide for themselves
+const gravOn=()=>!W3&&(C.trick||set_.grav=='auto'?C.field!=null:set_.grav=='on'),showField=()=>{if(gravOn()&&!chunks.some(m=>m.field))fieldMap()};
+const flipGrav=()=>{const v=!gravOn();set_.grav=v?'on':'off';opts();showField();note(v?440:660,.16,'triangle',v?880:330,.12);pop(v?'Gravity on':'Gravity off');ui()};
+function fieldMap(){const w=new Mesh(),m=C.map,s=.8,x0=m.c[0]-m.w-6,z0=m.c[2]-m.l-6,nx=floor((m.w*2+12)/s),nz=floor((m.l*2+12)/s),g=new Float32Array((nx+1)*(nz+1)),P0=(i,j)=>{const x=x0+i*s,z=z0+j*s;return[x,fieldY(x,z),z]};
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const p=P0(i,j);g[j*(nx+1)+i]=PL.some(q=>hypot(p[0]-q.c[0],p[2]-q.c[2])<q.r-.8)?99:len(pull(p))}
-  for(const[lvl,col,wd]of PULL){const c=hex(col);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+  for(const[lvl,col,w0]of PULL){const c=hex(col),wd=w0*1.5;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],v=q.map(([a,b])=>g[b*(nx+1)+a]-lvl),x=[];
     for(let k=0;k<4;k++){const a=v[k],b=v[(k+1)%4];if(a>0!=b>0)x.push(lerp(P0(...q[k]),P0(...q[(k+1)%4]),a/(a-b)))}
     for(let k=0;k+1<x.length;k+=2){const[a,b]=[x[k],x[k+1]],d=nrm(sub(b,a)),n=[-d[2]*wd/2,0,d[0]*wd/2],o=w.n;for(const[p,e]of[[a,1],[a,-1],[b,1],[b,-1]])w.vert(add(p,n,e),[0,1,0],c);w.i.push(o,o+1,o+2,o+2,o+1,o+3)}}}
-  chunks.push({...up(w,false),glow:1.1,dim:1})}
+  chunks.push({...up(w,false),glow:1.1,dim:1,field:1})}
 function load(i){
   lv=i;C=LEVELS[i];W3=C.kind=='world';[...chunks,...waters].forEach(free);chunks=[];waters=[];seed=11+i*97;taken.clear();HARD.clear();SOFT=[];camOpt=0;FE=[];FLAT=[];ride=null;
   if(W3)FLAT=(C.feats||[]).filter(f=>f.at&&!(C.blocks&&nearBlock(...f.at,4))&&['disc','posts','seesaw','bloom'].includes(f.t)).map(f=>[...f.at,f.t=='bloom'?1.4:3.1,land(...f.at)]);
@@ -137,7 +142,7 @@ function load(i){
     LIFT=(C.lift||[]).map(([x,z,h])=>({x,z,h,p:surfAt(x,z),n:up3(x,z)}));C.map={c:[0,0,0],w:30,l:(C.start[1]-C.hatch[1])/2+7}}
   else{PL=C.planets;SN=nrm(C.start[1]);SP=spot(C.start[0],SN);HN=nrm(C.hatch[1]);HP=spot(C.hatch[0],HN);SF=flat(sub(HP,SP),SN);
     jellyAt=C.jelly.map(([i,n,r])=>({p:spot(i,n,r*.45),n:nrm(n),r}));DISH=C.dish;RING=C.rings.map(([x,y,z,i])=>({p:[x,y,z],to:spot(i,[0,1,0])}));SOLID=[];LIFT=[]}
-  makeFeats();makeGear();(W3?buildWorld:buildSpace)();if(C.field!=null)fieldMap();bakeFeats();tags();
+  makeFeats();makeGear();(W3?buildWorld:buildSpace)();showField();bakeFeats();tags();
   for(const s of SOLID)if(!s.tree){solid(s.p,s.p,s.r,'rock')}for(let i=0;i<3;i++){const m=M(frame(HP,SF,HN),RY(i/3*2*PI+1.6),T(3.5,0,0),RZ(-.25));solid(m.slice(12,15),up2(m,1.9),.3,'post')}if(W3)for(const s of[-29,29])for(let z=Math.ceil((C.start[1]+16.5)/7)*7;z>C.hatch[1]-18;z-=7)solid(surfAt(s,z),surfAt(s,z,1.5),.16,'post');
   for(const f of FE){if(f.t=='tube')f.way.forEach((w,q)=>{for(let k=q?f.fork:1;k<w.pts.length;k++)if(w.d[k-1]>2.4&&w.d[k]<w.d.at(-1)-2)solid(w.pts[k-1],w.pts[k],big(1.2,1),'tube')});if(f.esc)for(let s=0;s<f.len-1;s+=1.5){const a=add(f.pa.pt(0,s),f.pa.nAt(0,s),-.5),b=add(f.pa.pt(0,min(f.len,s+1.5)),f.pa.nAt(0,s),-.5);if(near(a).gap>1.6)solid(a,b,.35,'belt')}if(f.t=='belt'&&f.out.length>1){const e=f.pa.pt(big(2.6,1.7),f.len-.4,0);solid(e,add(e,f.pa.nAt(0,f.len),big(2.2,1.4)),big(.4,.26),'post')}}
   solidGear();

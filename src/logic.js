@@ -11,8 +11,8 @@ let coach=null; // the guided first shots, while they are running
 let looking=false,mz=1,pan=[0,0],mapSide=1; // map view: look only, never launches. mz = how close, pan = where, mapSide = seen from above (1) or, in space, from below (-1)
 let zoom=0,zt=0,ahead=null,aimAt=null,gust=[0,0],tour=[],tourN=0; // zoom 0 = behind the frog, 1 = whole map
 let eye=[2,9,-9],at=[0,7,0],cu=[0,1,0],cdir=[0,0,-1];
-const set_={roos:[0,1,2,3],hud:'full',guide:'full',meter:'on',music:'on',sound:'on',mode:'classic',legs:1};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
-if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!PICKS.includes(k)))set_.roos=[0,1,2,3];crew=[...set_.roos];
+const set_={roos:[0,1,2,3],hud:'full',guide:'full',meter:'on',music:'on',sound:'on',mode:'classic',legs:1,n:1,cpu:[0,0,0,0],smart:'mid',grav:'auto'};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
+if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!PICKS.includes(k)))set_.roos=[0,1,2,3];crew=[...set_.roos];if(![1,2,3,4].includes(set_.n))set_.n=1;if(!Array.isArray(set_.cpu)||set_.cpu.length!=4)set_.cpu=[0,0,0,0];if(!['easy','mid','hard'].includes(set_.smart))set_.smart='mid';if(!['auto','on','off'].includes(set_.grav))set_.grav='auto';count=set_.n;
 const bump={}; // springy wobble per gadget
 function pull(p,g){ // gravity, plus wind and geysers on world levels
   if(W3){const d=[p[0],p[1]+C.R,p[2]],l=len(d),a=d.map(v=>-v/l*C.G);
@@ -60,7 +60,7 @@ function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,from:[...p]
     if(GEAR.length){const q=gearHit(p,v,b,tm==null?null:tm+i*h);if(q){if(q.end)return end(q.end,null,GNAME[q.q.t]);p=q.p;v=q.v}}if(i%2==0)out.push(p);
     if(C.hole&&len(sub(p,C.hole))<1.5)return end('hole');
     if(jellyAt.some(j=>{const d=sub(p,j.p);return len(d)<j.r+R&&dot(d,v)<0}))return end('jelly');
-    const hs=bump1(p,v)||wallHit(p,v);if(hs)return end('stone',null,HITS[hs.s.kind][0]);
+    const hs=bump1(p,v)||wallHit(p,v);if(hs)return hardHit(hs)?end('crash',null,HITS[hs.s.kind][0]+(inTrick()?'':' −'+CRASH)):end('stone',null,HITS[hs.s.kind][0]);
     if(RING.some((c,k)=>!used.has('r'+k)&&len(sub(p,c.p))<hoopR()))return end('hoop');
     if(DISH.some((c,k)=>cd<0&&!used.has('d'+k)&&len(sub(p,c))<2.5))return end('dish');
     const hd=sub(HP,p),hl=len(hd),sp=len(v),closed=hl<10&&shut(b);if(!closed)v=reelIn(v,hd,hl,b,h);
@@ -74,7 +74,7 @@ function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,from:[...p]
       still=len(v)<1?still+h:0;if(still>.2)return end('stop',c.n)}
     else if(!W3&&g.gap>(C.far||19))return end('lost')}
   return end('orbit')}
-const LAND={land:['Lands here','#fff7e2'],stop:['Stops here','#fff7e2'],hatch:['Into the hatch!',ROLE.score],shut:['Hatch is shut','#ff8a78'],score:['Food bowl',ROLE.score],feat:['Ride',ROLE.move],swim:['Dive in!','#6fc3ff'],foe:['Danger zone!','#ff8a78'],bounce:['Fire hydrants','#ff86b6'],jelly:['Squeaky toy','#ff86b6'],push:['Pop planet','#ff86b6'],hoop:['Guide hoop',ROLE.move],dish:['Dish catch',ROLE.move],tree:['Hits a tree','#d8d2ea'],stone:['Hits a boulder','#d8d2ea'],
+const LAND={land:['Lands here','#fff7e2'],stop:['Stops here','#fff7e2'],hatch:['Into the hatch!',ROLE.score],shut:['Hatch is shut','#ff8a78'],score:['Food bowl',ROLE.score],feat:['Ride',ROLE.move],swim:['Dive in!','#6fc3ff'],foe:['Danger zone!','#ff8a78'],bounce:['Fire hydrants','#ff86b6'],jelly:['Squeaky toy','#ff86b6'],push:['Pop planet','#ff86b6'],hoop:['Guide hoop',ROLE.move],dish:['Dish catch',ROLE.move],tree:['Hits a tree','#d8d2ea'],stone:['Hits a boulder','#d8d2ea'],crash:['Hits a building','#ff8a78'],
   hole:['Black hole!','#ff8a78'],sun:['Into the sun!','#ff8a78'],water:['Splash!','#ff8a78'],off:['Off the course!','#ff8a78'],lost:['Lost in space!','#ff8a78'],orbit:['Long orbit','#ffffff']};
 const set=s=>{if(s!='fly')burn=null;state=s;stateT=0;ui()};
 function pop(s){ON?.tell('e',s);const e=$('#pop');e.textContent=s;e.classList.remove('zip');void e.offsetWidth;e.classList.add('zip')}
@@ -94,7 +94,7 @@ function startSwing(){if(remote)return;swingOn=true;swing=0;ui()}
 function strike(s=swing){if(!swingOn||remote)return;swingOn=false;const a=hitAt(s),B=beat(),early=s%B<B/2,k=sweet();launch(a>=k?{perfect:1}:{off:(k-a)/k,side:early?-1:1})}
 function launch(hit){
   if(looking||remote||state!='aim')return;swingOn=false;follow=null;const planned=pow;planYaw=yaw;mistap=hit?.off?hit.side<0?'early':'late':'';if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
-  used.clear();trail=[];trailN=0;from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
+  used.clear();bonks=[];if(talk)talk=null;trail=[];trailN=0;from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
   P[cur].shots--;P[cur].n++;coachShot();chain=0;breath=8;shotPts=0;hb={hops:null,roll:isRoll(loft),grip:false,from:[...pos],...shape(),from:[...pos]};arm={};dewRun=0;lastJet=-9;slow=0;air=0;cool=.35;spin=0;pow=setPow=0;note(140,.35,'sine',760,.22);note(90,.2,'triangle',50,.25);burst(pos,lie=='sand'?'#ffe09a':'#ffffff',12,5);set('fly');
   if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>(inTrick()?0:.12))pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
 const flingDir=()=>turn(dz.mid,dz.n,dz.yaw);
@@ -127,7 +127,7 @@ function step(dt){ // one physics tick
   if(GEAR.length&&!burn){const q=gearHit(pos,vel,hb,t);if(q){pos=q.p;vel=q.v;gearDone(q)}}
   if(C.hole&&len(sub(pos,C.hole))<1.5){burst(C.hole,'#ff4f8b',20,8);return lost('Swallowed!')}
   jellyAt.forEach((j,i)=>{if(sphereHit(j.p,j.r,.8)){hb.hops=null;hb.roll=false;hb.cv=0;bump['j'+i]=1;const o=dot(vel,j.n),m=jellyMin(),top=topSpeed();if(o<m)vel=add(vel,j.n,m-o);const s=len(vel);if(s>top)vel=vel.map(v=>v*top/s);note(180,.28,'sine',620,.2);note(1250,.13,'square',1900,.05);note(1800,.16,'square',1050,.045,.13);burst(pos,'#ff7ab8',9,5);gadget('j'+i,50,'Squeaky toy')}});
-  const hs=bump1(pos,vel)||wallHit(pos,vel);if(hs){pos=hs.p;vel=hs.v;hb.cv=0;const k=hs.s.kind,h=min(1,-hs.vn/9);if(-hs.vn>1){squash=1;k=='tube'?(note(620,.3,'sine',410,.2*h+.04),note(1240,.18,'sine',830,.07)):note(k=='tree'?240:320,.08,'square',150,.05+.05*h);burst(add(pos,hs.n,-R),k=='tube'?'#8ff0ff':k=='tree'&&W3?C.k.leaf[0]:'#ffffff',6+4*h|0,4)}}
+  const hs=bump1(pos,vel)||wallHit(pos,vel);if(hs){pos=hs.p;vel=hs.v;hb.cv=0;bonk(hs);const k=hs.s.kind,h=min(1,-hs.vn/9);if(-hs.vn>1){squash=1;k=='tube'?(note(620,.3,'sine',410,.2*h+.04),note(1240,.18,'sine',830,.07)):note(k=='tree'?240:320,.08,'square',150,.05+.05*h);burst(add(pos,hs.n,-R),k=='tube'?'#8ff0ff':k=='tree'&&W3?C.k.leaf[0]:'#ffffff',6+4*h|0,4)}}
   if(len(vel)>3)for(const s of SOFT)if(abs(s.p[0]-pos[0])<2&&abs(s.p[2]-pos[2])<2&&t-(s.t0??-9)>2&&len(sub(s.p,pos))<s.r+R){s.t0=t;note(1300,.05,'triangle',500,.03);burst(s.p,s.c,4,3)} // small plants just rustle
   RING.forEach((c,i)=>{if(!used.has('r'+i)&&len(sub(pos,c.p))<hoopR()){bump['r'+i]=1;const d=sub(c.to,pos);
     if(W3){const T0=len(d)/17,n=near(pos).n;vel=add(d.map(v=>v/T0),n,C.G*T0/2)}else vel=nrm(d).map(v=>v*14);
@@ -138,7 +138,7 @@ function step(dt){ // one physics tick
   const hd=sub(HP,pos),hl=len(hd),sp=len(vel);
   const closed=hl<10&&shut(hb);if(!closed)vel=reelIn(vel,hd,hl,hb,dt); // the hatch gently reels you in
   if(closed&&hl<1.9&&!hb.told){hb.told=1;pop('The hatch is still shut')}
-  if(!closed&&hl<1.9&&sp<19){pay=1;pos=add(HP,HN,R*.7);vel=[0,0,0];const p=P[cur],n=p.n;const pm=pointsMode();if(pm)combo();const b=pm?200*chain:500+150*p.shots;p.cup=true;[0,4,7,12].forEach((k,i)=>note(523*2**(k/12),.4,'triangle',523*2**(k/12),.18,i*.1));burst(add(HP,HN,1),'#1fe0d0',18,8);burst(add(HP,HN,1),'#ffd23c',24,10);gain(b,pm?'Docked!'+xN():n==1?'One-hop wonder!':n<C.par?`${C.par-n} under par!`:n==C.par?'Par!':'Docked!');setLook(false);return set('sink')}
+  if(!closed&&hl<1.9&&sp<19){pay=1;pos=add(HP,HN,R*.7);vel=[0,0,0];const p=P[cur],n=p.n;const pm=pointsMode();if(pm)combo();const b=pm?200*chain:500+150*p.shots;p.cup=true;[0,4,7,12].forEach((k,i)=>note(523*2**(k/12),.4,'triangle',523*2**(k/12),.18,i*.1));burst(add(HP,HN,1),'#1fe0d0',18,8);burst(add(HP,HN,1),'#ffd23c',24,10);speak('hatch');gain(b,pm?'Docked!'+xN():n==1?'One-hop wonder!':n<C.par?`${C.par-n} under par!`:n==C.par?'Par!':'Docked!');setLook(false);return set('sink')}
   const g=gNow=near(pos),grab=caught(pos,g,cool,t);if(grab)return board(grab);chimeCheck(g);
   const w=splashAt(g);if(w&&!w.swim){burst(pos,w.c,24,9);return lost(w.msg)}if(offCourse(g))return lost('Off the course!');
   if(g.gap<R){const q=PL[g.i];
@@ -158,23 +158,25 @@ function endTurn(){
   if(p.cup||p.shots<=0)p.done=true;
   if(ON)return ON.over();
   if(P.every(q=>q.done))return finish();
-  let n=cur;do n=(n+1)%P.length;while(P[n].done);const same=n==cur;cur=n;if(!same)setLook(false);begin();if(!same)set('pass')}
-function begin(){const p=P[cur];pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=setPow=0;curve=0;arm={};pay=1;chain=0;
+  let n=cur;do n=(n+1)%P.length;while(P[n].done);const same=n==cur;cur=n;if(!same)setLook(false);begin();if(!same)handOver()}
+function begin(){const p=P[cur];brain=null;calmDown();if(!cpu[cur])fast=false;pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=setPow=0;curve=0;arm={};pay=1;chain=0;
   gust=newGust(lv);
   swingOn=false;follow=null;peek=0;set('aim')}
 LEVELS.forEach(l=>l.shots0=l.par+3);
 function tidy(){taken.clear();for(const f of FE){f.fall=f.fall&&[];if('down'in f)f.down=false;if(f.L)f.tilt=-1;if(f.t=='belt')f.sel=0}} // the course as it was at the start
 const behind=t=>t.indexOf(min(...t)); // in a longer match, whoever has the fewest points goes first
 function start(n,keep){ // keep: the next level of the same match
-  setLook(false);zoom=0;paused=false;menuUp=false;count=n;if(!ON){mode=set_.mode;legs=+set_.legs||1}
+  setLook(false);zoom=0;paused=false;menuUp=false;count=n;if(!ON){mode=quest?'classic':set_.mode;legs=quest?1:+set_.legs||1}cpu=ON||quest||n<2?[]:set_.cpu.slice(0,n).map((c,i)=>i>0&&!!c);feels=[];holder=-1;
   if(!keep||tour.length!=n){tour=Array(n).fill(0);tourN=0;hist=[]}
   if(!ON)crew=[...set_.roos];
   P=Array.from({length:n},()=>({pts:0,shots:shotsFor(),pos:fresh(),cup:false,done:false,jets:2,grips:2,n:0,laps:0,bag:bagNew()}));
   cur=behind(tour);lastPow=0;tidy();burn=null;setLoft(49);begin();calm?afterIntro():set('intro')}
-const afterIntro=()=>set(!ON&&P.length>1?'pass':'aim');
+const afterIntro=()=>ON||P.length<2?set('aim'):handOver();
 const best={};LEVELS.forEach(l=>{try{best[l.id]=+localStorage.getItem('hopstronauts.best.'+l.id)||(l.id=='belt'?+localStorage.getItem('hopstronauts.best'):0)||0}catch{best[l.id]=0}});
 const starsFor=(l,p)=>l.stars.map(s=>p>=s?'★':'☆').join('');
 function finish(){hist.push(P.map(p=>p.pts));P.forEach((p,i)=>tour[i]+=p.pts);tourN++;showResult()}
+// the winner takes the stage for the scores
+function star(i){cur=i;pos=[...P[i].pos];ride=null;gNow=near(pos);nup=gNow.n;speak('win')}
 const bestKey=()=>(pointsMode()?'points.':'')+C.id;LEVELS.forEach(l=>{best['points.'+l.id]=+keep('best.points.'+l.id)||0});
 function showResult(){
   const long=legs>1,over=tourN>=legs,score=i=>long?tour[i]:P[i].pts,order=P.map((p,i)=>({...p,i})).sort((a,b)=>score(b.i)-score(a.i)),solo=P.length<2&&!ON,top=score(order[0].i),was=best[bestKey()],tie=order[1]&&score(order[1].i)==top,mine=P[0].pts;
@@ -182,7 +184,7 @@ function showResult(){
   $('#result h2').textContent=solo?(long?over?`Final score: ${top}`:`Level ${tourN} of ${legs} done`:mine>was&&was?'New best!':pointsMode()?'Out of shots':P[0].cup?'Welcome aboard!':'Out of shots'):tie?over?"It's a tie!":'All square!':who(order[0].i)+(over?' wins!':' leads!');
   txt('#legnote',long?over?`Final standings after ${legs} levels`:`After level ${tourN} of ${legs}. ${solo?'':`${who(behind(tour))} has the lowest score and starts next.`}`:'');$('#legnote').hidden=!long;
   const under=n=>n==C.par?'par':abs(n-C.par)+(n<C.par?' under par':' over par'),how=p=>pointsMode()?`Docked ${p.laps} time${p.laps==1?'':'s'}`:p.cup?`Docked in ${p.n}, ${under(p.n)}`:'Never reached the hatch';
-  $('#rank').innerHTML=order.map((p,k)=>`<li><i style="background:${TEAM[p.i].a}"></i><span>${esc(who(p.i))}<small>${long?`This level +${p.pts}. `:''}${how(p)}</small></span>${score(p.i)}</li>`).join('')+(solo&&!long?`<li><span><small>${pointsMode()?'':mine<C.stars[2]?`Next star at ${C.stars.find(s=>mine<s)}. `:'All three stars earned. '}Best so far: ${max(was,mine)}</small></span></li>`:'');
-  const nx=LEVELS[(lv+1)%COURSES].name;$('#next').hidden=long&&over;$('#next').textContent=(long?`Level ${tourN+1}: `:'Next: ')+nx;$('#again').hidden=long&&!over;txt('#again',long?'New match':'Play again');txt('#menu',ON?'':'All levels');ON?.resultButtons();
-  if(solo&&mine>was){best[bestKey()]=mine;keep('best.'+bestKey(),mine)}
+  $('#rank').innerHTML=order.map((p,k)=>`<li><i style="background:${TEAM[p.i].a}"></i><span>${esc(who(p.i))}<small>${cpu[p.i]?'Computer. ':''}${long?`This level +${p.pts}. `:''}${how(p)}</small></span>${score(p.i)}</li>`).join('')+(solo&&!long?`<li><span><small>${pointsMode()?'':mine<C.stars[2]?`Next star at ${C.stars.find(s=>mine<s)}. `:'All three stars earned. '}Best so far: ${max(was,mine)}</small></span></li>`:'');
+  const nx=LEVELS[(lv+1)%COURSES].name;$('#next').hidden=long&&over;$('#next').textContent=(long?`Level ${tourN+1}: `:'Next: ')+nx;$('#again').hidden=long&&!over;txt('#again',long?'New match':'Play again');txt('#menu',ON?'':menuName());ON?.resultButtons();
+  if(solo&&mine>was){best[bestKey()]=mine;keep('best.'+bestKey(),mine)}if(quest)questResult();if(P.length>1&&!tie)star(order[0].i);
   set('result')}

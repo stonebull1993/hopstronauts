@@ -11,7 +11,7 @@ const shut=b=>inTrick()&&!C.steps.every(s=>stepDone(s[0],b)); // the hatch stays
 const trickBest=l=>+keep('trick.'+l.id)||0,trickOpen=i=>{const a=tricks(),k=a.indexOf(i);return k<1||trickBest(LEVELS[a[k-1]])>0};
 const trickStars=n=>n?n<4?3:n<11?2:1:0,starRow=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function drawTricks(){const a=tricks();$('#tricklist').innerHTML=a.map((i,k)=>{const l=LEVELS[i],n=trickBest(l),open=trickOpen(i);return`<button data-i="${i}" ${open?'':'disabled'}><i>${k+1}</i><span><b>${open?l.name:'Locked'}</b><small>${open?l.how:`Solve number ${k} first`}</small></span><em aria-label="${trickStars(n)} of 3 stars">${open?starRow(trickStars(n)):''}</em></button>`}).join('')}
-function startTrick(i){tricksUp=stepsOpen=false;trail=[];mistap='';if(lv!=i)load(i);start(1);mode='tricks';legs=1;tries=1;freshTry();set('aim')}
+function startTrick(i){quest=tricksUp=stepsOpen=false;trail=[];mistap='';if(lv!=i)load(i);start(1);mode='tricks';legs=1;tries=1;freshTry();set('aim')}
 // put the dog back on the pad. The sliders keep the last shot
 function freshTry(){const p=P[0];Object.assign(p,{shots:9,pos:fresh(),cup:false,done:false,jets:0,grips:0,pts:0,bag:bagNew()});tidy();begin();gust=[0,0];trickOn=0}
 function nextTry(){const k=[planYaw,lastPow,loft,curve];tries++;freshTry();yaw=k[0];pow=setPow=k[1];setLoft(k[2]);setCurve(k[3]);ui()}

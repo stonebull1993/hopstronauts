@@ -61,7 +61,7 @@ function room(f,code,me){
   const name=i=>game&&game.ph!='lobby'?seats[key(i)]?.name||'Player '+(i+1):'';
   // what everyone else needs in order to see this shot
   function snap(){const p=P[cur],x=fx;fx={};const o={s:state,t:+t.toFixed(3),p:r3(pos),v:r2(vel),c:r3(cdir),y:+yaw.toFixed(3),o:+pow.toFixed(2),l:loft,cv:curve,ar:BAG.filter(k=>arm[k]),rk:set_.roos[0],h:[hb.hops??-1,+hb.roll,+hb.grip],q:+squash.toFixed(1),f:+puff.toFixed(1),u:[p.pts,p.shots,p.jets,p.grips,chain],g:[...taken].slice(game.tk.length),z:[...used].filter(u=>u.includes('c')),b:FE.filter(f=>f.sel).map(f=>f.i)};
-    const hot=Object.keys(bump).filter(k=>bump[k]>.82);if(hot.length)o.w1=hot;if(x.a||x.b||x.e||x.l||x.n)o.x=x;
+    const hot=Object.keys(bump).filter(k=>bump[k]>.82);if(hot.length)o.w1=hot;if(x.a||x.b||x.e||x.l||x.n||x.v)o.x=x;
     if(state=='ride'&&ride)o.r={k:ride.k,f:ride.f.i,T:+ride.T.toFixed(2),s:+(ride.s||0).toFixed(2),a:+(ride.a||0).toFixed(3),rr:+(ride.rr||0).toFixed(2),i:+(ride.tilt||0).toFixed(2),l:r3(ride.look),k0:ride.k0||0};
     if(state=='dish')o.d=[dz.i,+dz.yaw.toFixed(3)];return o}
   function hear(v){if(!remote||typeof v!='string')return;let d;try{d=JSON.parse(v);if(d.n!==n||!['aim',...LIVE,'sink','ride'].includes(d.s))return;fine(d.p,3);fine(d.v,3);fine(d.c,3);fine(d.u,5);fine(d.h,3);fine([d.w,d.t,d.y,d.o,d.l],5);if(d.r&&(!FE[d.r.f]||!RIDES[d.r.k]||!fine(d.r.l,3)))return;if(d.d&&!DISH[d.d[0]])return}catch{return}
@@ -74,6 +74,7 @@ function room(f,code,me){
     if(a.r?.k=='domino'){const f=FE[a.r.f];if(f.fall&&!f.fall.length)for(let k=0;k<f.n;k++)f.fall[k]=t-a.r.T+max(0,k-a.r.k0)*.19}
     if(T-a.w<600){for(const q of(x.a||[]).slice(0,12))if(Number.isFinite(q[0])&&q[0]>0&&q[1]<3)note(q[0],num(q[1],.02,3),['sine','square','sawtooth','triangle'].includes(q[2])?q[2]:'sine',num(q[3],30,9000),num(q[4],.001,.35),num(q[5],0,2));
       for(const q of(x.b||[]).slice(0,10))if(/^#[0-9a-f]{6}$/i.test(q[1]))burst(fine(q[0],3),q[1],num(q[2],1,30),num(q[3],1,12))}
+    if(T-a.w<900)for(const k of(x.v||[]).slice(0,2))if(SAY[k])speak(k);
     if(T-a.w<900)for(const q of(x.n||[]).slice(0,8))if(Number.isFinite(q))rise(Math.round(q));
     if(x.e)pop(String(x.e).slice(0,60));
     if(x.l&&P[x.l[0]]&&FE[x.l[1]]?.t=='seesaw'){const f=FE[x.l[1]],a2=f.pa,path=glide(seesawEnd(f,1),fling(a2.fwd(0,0),a2.nAt(0,0),big(8,4.5),big(10,6)),1);if(path){P[x.l[0]].fly={path,t0:t};P[x.l[0]].pos=[...path.at(-1)]}}}
@@ -107,7 +108,7 @@ function room(f,code,me){
       drawLevels('#levels2');for(const b of $('#levels2').children){b.disabled=!l;b.querySelector('em').remove()}drawPicks('#picks2',mode,legs,l);txt('#modeText2',matchText(mode,legs,2));$('#startgame').hidden=!l;$('#startgame').disabled=on.length<2;say(l?on.length<2?'Send the link to a friend. You need at least two players.':'':`${seats[leadKey()]?.name||'The host'} picks the match and starts.`)},
     leave(note){if(gone)return;gone=true;offs.forEach(x=>x());document.removeEventListener('visibilitychange',shown);try{lock?.release()}catch{}
       if(!note){f.drop(base+'seats/'+me+'/on').cancel().catch(()=>{});f.set(base+'seats/'+me+(game?.ph=='lobby'?'':'/on'),game?.ph=='lobby'?null:false).catch(()=>{})}
-      ON=null;remote=false;lobby=!!note;ride=null;P=[];txt('#menu','All levels');$('#menu').style.gridColumn='';$('#again').hidden=false;$('#waitlead').hidden=true;count=+$('#count [aria-pressed=true]').dataset.n;if(CODEOK.test(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search);
+      ON=null;remote=false;lobby=!!note;ride=null;P=[];txt('#menu',menuName());$('#menu').style.gridColumn='';$('#again').hidden=false;$('#waitlead').hidden=true;count=set_.n;if(CODEOK.test(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search);
       setLook(false);pos=fresh();nup=SN;set('title');say(note||'')}};
   // called once everything above exists
   queueMicrotask(()=>{if(gone)return;const bad=e=>{console.warn('room',e);o.leave(why(e))};if(location.hash!='#test')history.replaceState(null,'','#'+code);
@@ -121,14 +122,14 @@ function room(f,code,me){
   return o}
 /* the online screen */
 function drawLobby(){drawCrew('#crew2',1);$('#joinbox').hidden=!!ON;$('#roombox').hidden=!ON;$('#onleave').hidden=!ON;$('#onback').setAttribute('aria-label',ON?'Leave room and go back':'Back');if(ON)ON.draw()}
-$('#goonline').hidden=!FIREBASE;$('#nick').value=keep('name');
-$('#goonline').onclick=()=>{wake();lobby=true;say('');ui();if(!$('#nick').value)$('#nick').focus()};
+$('#where').hidden=!FIREBASE;$('#nick').value=keep('name')||keep('user');
+$('#goonline').onclick=()=>{wake();quest=false;lobby=true;say('');ui();if(!$('#nick').value)$('#nick').focus()};
 $('#onback').onclick=$('#onleave').onclick=()=>{if(ON)return ON.leave();lobby=false;say('');ui()};
 $('#mk').onclick=()=>{wake();enter(null,$('#nick').value)};
 $('#jn').onclick=()=>{wake();enter($('#code').value.trim().toUpperCase(),$('#nick').value)};
 $('#code').onkeydown=e=>{if(e.key=='Enter')$('#jn').click()};$('#nick').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 $('#startgame').onclick=()=>{wake();ON?.begin(lv)};$('#picks2').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)ON?.pick(lv,b.dataset.m||mode,+b.dataset.l||legs)};$('#levels2').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)ON?.pick(+b.dataset.i)};
 $('#share').onclick=async()=>{const url=location.origin+location.pathname+'#'+ON.code;try{if(navigator.share)await navigator.share({title:'Cosmutts',text:`Hop into my game. Room code ${ON.code}`,url});else{await navigator.clipboard.writeText(url);txt('#share','Link copied');setTimeout(()=>txt('#share','Share link'),1600)}}catch{}};
-function fromLink(){const c=location.hash.slice(1).toUpperCase();if(!FIREBASE||ON||!CODEOK.test(c))return;lobby=true;$('#code').value=c;ui();if($('#nick').value)enter(c,$('#nick').value);else{say('Type your name, then tap Join.');$('#nick').focus()}}
+function fromLink(){const c=location.hash.slice(1).toUpperCase();if(!FIREBASE||ON||!inside||!CODEOK.test(c))return;quest=false;lobby=true;$('#code').value=c;ui();if($('#nick').value)enter(c,$('#nick').value);else{say('Type your name, then tap Join.');$('#nick').focus()}}
 addEventListener('hashchange',fromLink);
 
