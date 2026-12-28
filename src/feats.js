@@ -22,12 +22,12 @@ function beltPatch(d){const STEP=.5,raw=[],P0=d.pts,n=P0.length-1,cat=(a,b,c,e,u
     inv(g){let b=1e9,k=0;for(let i=0;i<S1.length;i++){const s=S1[i],e=W3?(s[0]-g.x)**2+(s[1]-g.z)**2:(1-dot(s,g.n))*2*q.r*q.r;if(e<b){b=e;k=i}}const m=sm[k],t0=lifted?up3(g.x,g.z).map((v,j)=>v*(C.R+S1[k][2])-(j==1?C.R:0)):W3?surfAt(g.x,g.z):add(q.c,g.n,q.r),v=sub(t0,m.p);return[dot(v,m.r),k*STEP+dot(v,m.f)]}};
   return finish2(o)}
 const finish2=o=>{o.fwd=(u,w)=>flat(sub(o.pt(u,w+.2),o.pt(u,w-.2)),o.nAt(u,w));o.frame=(u,w,h=0,a=0)=>M(frame(o.pt(u,w,h),o.fwd(u,w),o.nAt(u,w)),RY(-a));return o};
-const NAME={rings:'Score ring',belt:'Zoom belt',disc:'Spin disc',taxi:'Taxi bug',chimes:'Chime crystals',domino:'Domino stones',bloom:'Bubble bloom',seesaw:'Seesaw',tube:'Slide tube',posts:'Pinball posts',swim:'Lake',foe:'Danger zone'};
-const FOE={cloud:'Storm cloud',grump:'Grump',snap:'Snapper',whirl:'Whirlpool'},foeHigh={cloud:7.5,grump:3.4,snap:3.4,whirl:1};
+const NAME={rings:'Score ring',belt:'Zoom belt',disc:'Spin disc',taxi:'Taxi bug',chimes:'Chime crystals',domino:'Domino stones',bloom:'Bubble bloom',seesaw:'Seesaw',tube:'Slide tube',posts:'Fire hydrants',swim:'Lake',foe:'Danger zone'};
+const FOE={cloud:'Storm cloud',grump:'Vacuum',snap:'Snapper',whirl:'Whirlpool'},foeHigh={cloud:7.5,grump:3.4,snap:3.4,whirl:1};
 // where a foe holds the frog it has caught
 const foeAt=f=>f.pa.pt(0,0,{cloud:big(2.3,1.8),grump:1.6,snap:2.6,whirl:.1}[f.foe]);
 // things to pick up. Each is taken once a level; `taken` holds stars by number and these from PICK upwards
-const PICK=1000,ITEMN={jet:'Jetpack',grip:'Grip boots',shot:'Extra shot'};let ITEMS=[];
+const PICK=1000,ITEMN={jet:'Jetpack',grip:'Grip boots',shot:'Extra shot',tee:'Power tee',glide:'Glider',mag:'Magnet',star:'Golden bone',mull:'Do-over'};let ITEMS=[];
 const big=(a,b)=>W3?a:b; // big-planet size, small-planet size
 function makeFeats(){
   ITEMS=(C.items||[]).map(([t,a])=>W3?{t,p:surfAt(a[0],a[1],dryAt(a[0],a[1])-land(a[0],a[1])+a[2]),n:up3(a[0],a[1]),x:a[0],z:a[1]}:{t,p:spot(a[0],a[1],a[2]),n:nrm(a[1]),i:a[0]});
@@ -87,7 +87,7 @@ function release(v,hops=2){vel=v;cdir=nrm(v);cool=.7;air=0;hb.hops=hops;hb.from=
 const fling=(f,n,a,b)=>add(f.map(v=>v*a),n,b);
 // a throw the player did not choose must not end in water, the sun or deep space: ease it off until it is safe
 const safely=v=>{for(const k of[1,.8,.6,.42,.25])if(glide(pos,v.map(x=>x*k)))return v.map(x=>x*k);return near(pos).n.map(x=>x*2)};
-function board(f){
+function board(f){hb.cv=0;
   bump[f.id]=1;ride={f,k:f.t,T:0,look:flat(sub(HP,pos),near(pos).n)};hb.grip=false;vel=[0,0,0];const a=f.pa,g=near(pos),q=a.inv(g);
   if(f.t=='belt'){ride.s=max(0,q[1]);ride.u=q[0];ride.links=0;note(240,.5,'sawtooth',620,.07);gadget(f.id,30,'Zoom belt')}
   else if(f.t=='disc'){ride.a=atan2(q[1],q[0]);ride.rr=f.r*.6;ride.sp=2.3;ride.sum=0;gadget(f.id,30,'Spin disc')}
@@ -144,7 +144,7 @@ const RIDES={
       else{const q=PL[f.planet];n=nrm(sub(p,q.c));pos=add(q.c,n,q.r+.12);if(ride.far>2*PI*q.r&&!used.has(f.id+'lap'))gadget(f.id+'lap',80,'Round the world!')}
       if(random()<.35)burst(add(pos,ride.look,-.8),'#e8f8ff',1,2.5);
       const s=floor(ride.T);if(s>ride.sec){ride.sec=s;gain(10*times(),'Swim'+xN());note(660,.08,'sine',760,.08)} // every second in the water pays, times the combo
-      f.spots.forEach((b,k)=>{if(!used.has(f.id+'b'+k)&&len(sub(pos,b.p))<1.5){bump[f.id+'b'+k]=1;breath=min(8,breath+1.5);burst(b.p,ROLE.bounce,9,5);gadget(f.id+'b'+k,20,'Buoy');const d=flat(sub(pos,b.p),n);ride.look=flat(add(ride.look,d,.9),n)}});collect(1.7);
+      f.spots.forEach((b,k)=>{if(!used.has(f.id+'b'+k)&&len(sub(pos,b.p))<1.5){bump[f.id+'b'+k]=1;breath=min(8,breath+1.5);burst(b.p,ROLE.bounce,9,5);gadget(f.id+'b'+k,20,'Tennis ball');const d=flat(sub(pos,b.p),n);ride.look=flat(add(ride.look,d,.9),n)}});collect(1.7);
       gNow=near(pos);for(const w of FE)if(w.foe=='whirl'&&!used.has(w.id)){const d=len(sub(pos,w.pa.pt(0,0)));if(d<w.r)return board(w);if(d<w.r+2.4)ride.look=flat(lerp(ride.look,nrm(sub(w.pa.pt(0,0),pos)),1.4*dt),n)} // whirlpools tug before they grab
       const q=caught(pos,gNow,-1,t);if(q&&q.t!='swim')return board(q); // swim into a belt, the bug or the stones and off you go
       if(breath<=0){pop('Out of breath!');note(300,.4,'sine',120,.14);if(W3){let[x,z]=coords(pos);const[a,b]=f.pond.o,l=hypot(x-a,z-b)||1;for(let i=0;i<60&&land(x,z)<f.pond.y+.15;i++){x+=(x-a)/l*.5;z+=(z-b)/l*.5}pos=surfAt(clamp(x,-29,29),z,R)}else pos=add(PL[f.planet].c,n,PL[f.planet].r+R);
@@ -165,7 +165,7 @@ function ringCheck(){const g=near(pos);for(const f of FE)if(f.t=='rings'&&!used.
 function chimeCheck(g){for(const f of FE)if(f.t=='chimes'&&f.pa.ok(g)&&g.gap<3){const[u,w]=f.pa.inv(g);if(abs(u)<1.35)for(let k=0;k<f.n;k++){const id=f.id+'c'+k;if(!used.has(id)&&abs(w-f.w0-k*f.gap)<f.gap*.55){used.add(id);bump[id]=1;chain++;gain(15*chain,'Chime'+xN());note(pitch(k*2),.5,'sine',pitch(k*2),.2);note(pitch(k*2)*2,.4,'sine',pitch(k*2)*2,.07);burst(f.pa.pt(0,f.w0+k*f.gap,1.4),'#ffffff',5,4);
   let all=true;for(let j=0;j<f.n;j++)all&&=used.has(f.id+'c'+j);if(all)gain(40*chain,'Full chime!'+xN())}}}}
 function collect(rad){DEW.forEach((c,i)=>{if(!taken.has(i)&&len(sub(pos,c))<rad){taken.add(i);gain(10*times(),'');note(pitch(dewRun++)*2,.14,'sine',pitch(dewRun)*2,.12);burst(c,'#ffe45c',5,3)}});
-  ITEMS.forEach((q,i)=>{if(!taken.has(PICK+i)&&len(sub(pos,q.p))<rad+.7){taken.add(PICK+i);const p=P[cur];q.t=='jet'?p.jets=min(9,p.jets+1):q.t=='grip'?p.grips=min(9,p.grips+1):p.shots++;pop((q.t=='shot'?'':'+1 ')+ITEMN[q.t]+'!');[0,4,9].forEach((k,j)=>note(660*2**(k/12),.16,'triangle',660*2**(k/12),.16,j*.07));burst(q.p,'#ffffff',18,6);ui()}})}
+  ITEMS.forEach((q,i)=>{if(!taken.has(PICK+i)&&len(sub(pos,q.p))<rad+.7){taken.add(PICK+i);const p=P[cur];q.t=='jet'?p.jets=min(9,p.jets+1):q.t=='grip'?p.grips=min(9,p.grips+1):q.t=='shot'?p.shots++:p.bag[BAG.indexOf(q.t)]++;pop((q.t=='shot'?'':'+1 ')+ITEMN[q.t]+'!');[0,4,9].forEach((k,j)=>note(660*2**(k/12),.16,'triangle',660*2**(k/12),.16,j*.07));burst(q.p,'#ffffff',18,6);ui()}})}
 
 /* ---------- how the features look ---------- */
 const TINT={score:['#25e2da','#5cece6','#25e2da','#8ff5f0','#25e2da'].map(hex)};
@@ -216,7 +216,7 @@ function drawFeats(put,item,one){
     else if(f.t=='bloom')item(gBloom,M(a.frame(0,0,1.25),RY(t*.3),S(w*(1.08+sin(t*2)*.05))),one,.14,.3);
     else if(f.t=='seesaw'){f.now=mix(f.now??-1,on?-1:f.tilt,.25);item(gPlank,M(a.frame(0,0,.74),RX(-f.now*.24),S(big(1.1,.8),1.2,f.L)),one,.1,.4)}
     else if(f.t=='posts')f.at3.forEach(([x,y],k)=>{const b=bump[f.id+k]||0;item(gPin,M(a.frame(x,y,f.pr*2.9),RY(t),S(f.pr*(1.3+b*.7))),one,.18+b*.8,.9)})}
-  ITEMS.forEach((q,i)=>{if(taken.has(PICK+i)||state=='title')return;item(q.t=='jet'?gGetJet:q.t=='grip'?gGetGrip:gGetShot,M(frame(add(q.p,q.n,sin(t*2+i)*.12),SF,q.n),RY(t*1.3+i),S(big(1.05,.85))),one,.22,.5);glass.push([gBub,M(T(...add(q.p,q.n,sin(t*2+i)*.12)),S(big(1.2,.98))),[1,1,1,.16],.2,2.4])});
+  ITEMS.forEach((q,i)=>{if(taken.has(PICK+i)||state=='title')return;item(gGet[q.t],M(frame(add(q.p,q.n,sin(t*2+i)*.12),SF,q.n),RY(t*1.3+i),S(big(1.05,.85))),one,.22,.5);glass.push([gBub,M(T(...add(q.p,q.n,sin(t*2+i)*.12)),S(big(1.2,.98))),[1,1,1,.16],.2,2.4])});
   if(!W3)PL.forEach(q=>{if(q.water)glass.push([gBub,M(T(...q.c),S(q.r*(1.012+.006*sin(t*1.4)))),[.55,.85,1,.26],.16,2.2])});
   if(ride?.k=='bloom')glass.push([gBub,M(T(...pos),S(1.55*(1+sin(t*5)*.03))),[.85,.97,1,.22],.2,2.4]);
 }

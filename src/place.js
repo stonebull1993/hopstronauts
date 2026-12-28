@@ -40,7 +40,7 @@ const HARD=new Map(),CELL=4,cell=(x,y,z)=>floor(x/CELL)+','+floor(y/CELL)+','+fl
 function wallHit(p,v){if(!W3||!C.blocks)return null;const[x,z]=coords(p),y=hypot(p[0],p[1]+C.R,p[2])-C.R;
   for(const b of C.blocks){if(y>b[4]+R*.2)continue;const d=[x-b[0]+R,b[1]+R-x,z-b[2]+R,b[3]+R-z],m=min(...d);if(m<=0||m>1.3)continue;const k=d.indexOf(m),B=x/C.R,A=-z/C.R,E=[cos(B),-sin(B)*cos(A),sin(B)*sin(A)],F=[0,sin(A),cos(A)],n=(k<2?E:F).map(q=>k%2?q:-q),vn=dot(v,n);
     return{p:add(p,n,m),v:vn<0?add(v,n,-1.42*vn):v,n,vn:min(0,vn),s:WALL}}return null}
-const WALL={kind:'wall'},HITS={wall:['Hits a wall',.42],belt:['Hits an escalator',.4],tree:['Hits a tree',.25],hut:['Hits a hut',.35],rock:['Hits a rock',.5],post:['Hits a post',.45],tube:['Bounces off the slide',.6]};
+const WALL={kind:'wall'},HITS={wall:['Hits a wall',.42],belt:['Hits an escalator',.4],tree:['Hits a tree',.25],hut:['Hits a hut',.35],house:['Hits the doghouse',.3],rock:['Hits a rock',.5],post:['Hits a post',.45],tube:['Bounces off the slide',.6]};
 function solid(a,b,r,kind){a=[...a];b=[...b];const o={a,b,r,kind,e:HITS[kind][1]},m=r+R+.3,lo=a.map((v,i)=>floor((min(v,b[i])-m)/CELL)),hi=a.map((v,i)=>floor((max(v,b[i])+m)/CELL));
   for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const k=x+','+y+','+z,l=HARD.get(k);l?l.push(o):HARD.set(k,[o])}}
 // bounce a moving frog off whatever solid thing it has just touched. A frog that starts out inside something is let out, not flung

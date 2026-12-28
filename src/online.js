@@ -26,7 +26,7 @@ async function enter(code,name){ // no code = start a new room
       const r=await patient(f.get('rooms/'+code));if(!r?.host||!r.game)throw oops('No room has that code. Check the letters.');
       const s=r.seats||{},open=/"ph":"lobby"/.test(r.game.data),same=k=>s[k]&&!s[k].on&&String(s[k].name).toLowerCase()==name.toLowerCase();
       key=SEATS.find(k=>s[k]?.uid==f.uid)||SEATS.find(same)||SEATS.find(k=>!s[k])||(open&&SEATS.find(k=>!s[k].on));
-      if(!key)throw oops('That room is full. Four frogs is the limit.');
+      if(!key)throw oops('That room is full. Four players is the limit.');
       try{await patient(f.set(`rooms/${code}/seats/${key}`,seat));break}catch(e){if(go>2)throw e}} // someone took that seat first: look again
     ON=room(f,code,key);say('')}
   catch(e){console.warn('online',e);say(why(e))}
@@ -42,7 +42,8 @@ function room(f,code,me){
   const awake=async()=>{try{if(game?.ph=='play'&&document.visibilityState=='visible'&&!lock)(lock=await navigator.wakeLock.request('screen')).onrelease=()=>{lock=null}}catch{}};
   const shown=()=>{awake()};document.addEventListener('visibilitychange',shown);
   // the whole match in one small note
-  const pack=()=>({ph:'play',m:game.m,lv,who:game.who,cur,k:game.k+1,P:P.map(p=>[p.pts,p.shots,r3(p.pos),+p.cup,+p.done,p.jets,p.grips,p.n,p.laps]),md:mode,lg:legs,h:hist,tk:[...taken],dn:FE.filter(f=>f.down).map(f=>f.i),bs:FE.filter(f=>f.sel).map(f=>f.i),tx:FE.map(f=>f.ph?+f.ph.toFixed(2):0),t:+t.toFixed(2),g:newGust(lv),tour,tn:tourN});
+  const pack=()=>({ph:'play',m:game.m,lv,who:game.who,cur,k:game.k+1,P:P.map(p=>[p.pts,p.shots,r3(p.pos),+p.cup,+p.done,p.jets,p.grips,p.n,p.laps,p.bag]),md:mode,lg:legs,h:hist,tk:[...taken],dn:FE.filter(f=>f.down).map(f=>f.i),bs:FE.filter(f=>f.sel).map(f=>f.i),tx:FE.map(f=>f.ph?+f.ph.toFixed(2):0),t:+t.toFixed(2),g:newGust(lv),tour,tn:tourN,rk:mine2(crew,game.who)});
+  const mine2=(k,w)=>w.map((q,i)=>q==me?set_.roos[0]:k[i]??i),kinds=(k,w)=>mine2(w.map((_,i)=>cast(k?.[i])?k[i]:i),w),cast=k=>Number.isInteger(k)&&!!CAST[k]; // each phone fills in its own kangaroo; the rest is what the others said
   const result=g=>({...g,ph:'result',tour:g.P.map((p,i)=>(g.tour[i]||0)+p[0]),tn:g.tn+1,h:[...(g.h||[]),g.P.map(p=>p[0])]});
   const nextUp=(g,from,skip)=>{const N=g.P.length;for(let k=1;k<=N;k++){const i=(from+k)%N;if(!g.P[i][4]&&i!=skip&&(here(g.who[i])||g.who[i]==me))return i}return-1};
   function take(v){ // a new turn, a new match, a result or back to the lobby
@@ -51,15 +52,15 @@ function room(f,code,me){
     if(g.ph=='lobby'){remote=false;seen=null;setLook(false);if(lv!=g.lv)load(g.lv);else{pos=fresh();nup=SN}ride=null;lobby=true;return set('title')}
     lobby=false;if(document.activeElement?.blur)document.activeElement.blur();if(lv!=g.lv)load(g.lv);const newOne=g.m!=seen||state=='title',before=P;seen=g.m;if(!remote&&old?.ph=='play')mine=loft;
     remote=g.ph=='play'&&g.who[g.cur]!=me;if(newOne)quietly(()=>{const m=mine;start(g.P.length,true);mine=m});
-    P=g.P.map((q,i)=>({pts:num(q[0],0,1e6),shots:num(q[1],0,20),pos:q[2]?[...q[2]]:fresh(),cup:!!q[3],done:!!q[4],jets:num(q[5],0,9),grips:num(q[6],0,9),n:num(q[7],0,60),laps:num(q[8],0,60),fly:!newOne&&before[i]?.fly||null}));
+    crew=kinds(g.rk,g.who);P=g.P.map((q,i)=>({pts:num(q[0],0,1e6),shots:num(q[1],0,20),pos:q[2]?[...q[2]]:fresh(),cup:!!q[3],done:!!q[4],jets:num(q[5],0,9),grips:num(q[6],0,9),n:num(q[7],0,60),laps:num(q[8],0,60),bag:BAG.map((_,k)=>num(q[9]?.[k],0,9)),fly:!newOne&&before[i]?.fly||null}));
     count=P.length;tour=g.tour.map(x=>num(x,0,1e7));tourN=num(g.tn,0,999);taken=new Set(g.tk);if(Number.isFinite(g.t)&&abs(t-g.t)>.4)t=g.t;
     FE.forEach((f,i)=>{if(f.t=='domino'&&!f.down&&g.dn.includes(i)){f.down=true;if(!f.fall.length)f.fall=Array(f.n).fill(-9)}if(f.t=='belt')f.sel=g.bs.includes(i)?1:0;if(f.t=='taxi')f.ph=num(g.tx?.[i],-1e6,1e6)});
     cur=g.cur;if(g.ph=='result'){pos=[...P[cur].pos];nup=near(pos).n;ride=null;return quietly(showResult)}
-    quietly(()=>{setLook(false);setLoft(mine);begin();gust=[...g.g];if(newOne&&!g.k&&!calm)set('intro');else if(old?.cur!=cur||newOne||g.P.length<2)hello()});awake();ui()}
+    quietly(()=>{setLook(false);setLoft(mine);setCurve(0);begin();gust=[...g.g];if(newOne&&!g.k&&!calm)set('intro');else if(old?.cur!=cur||newOne||g.P.length<2)hello()});awake();ui()}
   function hello(){quietly(()=>{const p=P[cur];pop((remote?name(cur)+"'s turn":'Your turn!')+(p.n?'':` Par ${C.par}`));if(!remote){note(660,.14,'triangle',660,.14);note(880,.22,'triangle',880,.14,.13)}})}
   const name=i=>game&&game.ph!='lobby'?seats[key(i)]?.name||'Player '+(i+1):'';
   // what everyone else needs in order to see this shot
-  function snap(){const p=P[cur],x=fx;fx={};const o={s:state,t:+t.toFixed(3),p:r3(pos),v:r2(vel),c:r3(cdir),y:+yaw.toFixed(3),o:+pow.toFixed(2),l:loft,h:[hb.hops??-1,+hb.roll,+hb.grip],q:+squash.toFixed(1),f:+puff.toFixed(1),u:[p.pts,p.shots,p.jets,p.grips,chain],g:[...taken].slice(game.tk.length),z:[...used].filter(u=>u.includes('c')),b:FE.filter(f=>f.sel).map(f=>f.i)};
+  function snap(){const p=P[cur],x=fx;fx={};const o={s:state,t:+t.toFixed(3),p:r3(pos),v:r2(vel),c:r3(cdir),y:+yaw.toFixed(3),o:+pow.toFixed(2),l:loft,cv:curve,ar:BAG.filter(k=>arm[k]),rk:set_.roos[0],h:[hb.hops??-1,+hb.roll,+hb.grip],q:+squash.toFixed(1),f:+puff.toFixed(1),u:[p.pts,p.shots,p.jets,p.grips,chain],g:[...taken].slice(game.tk.length),z:[...used].filter(u=>u.includes('c')),b:FE.filter(f=>f.sel).map(f=>f.i)};
     const hot=Object.keys(bump).filter(k=>bump[k]>.82);if(hot.length)o.w1=hot;if(x.a||x.b||x.e||x.l||x.n)o.x=x;
     if(state=='ride'&&ride)o.r={k:ride.k,f:ride.f.i,T:+ride.T.toFixed(2),s:+(ride.s||0).toFixed(2),a:+(ride.a||0).toFixed(3),rr:+(ride.rr||0).toFixed(2),i:+(ride.tilt||0).toFixed(2),l:r3(ride.look),k0:ride.k0||0};
     if(state=='dish')o.d=[dz.i,+dz.yaw.toFixed(3)];return o}
@@ -83,7 +84,7 @@ function room(f,code,me){
     if(a.s!=state){ride=null;set(a.s)}
     if(b!=a)t=mix(a.t,b.t,u);
     if(['fly','settle','lost'].includes(a.s)&&q!=a){const h=clamp(b.t-a.t,0,.5),u2=u*u,u3=u2*u;pos=a.p.map((p,i)=>(2*u3-3*u2+1)*p+(u3-2*u2+u)*h*a.v[i]+(3*u2-2*u3)*b.p[i]+(u3-u2)*h*b.v[i])}else pos=lerp(a.p,q.p,u);
-    vel=lerp(a.v,q.v,u);cdir=nrm(lerp(a.c,q.c,u));if(a.s=='aim'){yaw=mix(a.y,q.y,u);pow=mix(a.o,q.o,u);loft=a.l}else pow=0;
+    vel=lerp(a.v,q.v,u);cdir=nrm(lerp(a.c,q.c,u));if(a.s=='aim'){yaw=mix(a.y,q.y,u);pow=mix(a.o,q.o,u);loft=a.l;curve=num(a.cv,-1,1);arm=Object.fromEntries(BAG.map(k=>[k,Array.isArray(a.ar)&&a.ar.includes(k)]))}else pow=0;if(cast(a.rk)&&crew[cur]!=a.rk)crew[cur]=a.rk;
     hb={hops:a.h[0]<0?null:a.h[0],roll:!!a.h[1],grip:!!a.h[2]};squash=max(squash,a.q||0);puff=max(puff,a.f||0);gNow=near(pos);
     if(a.s=='ride'&&a.r){const r=a.r,e=q.r&&q.r.k==r.k&&q.r.f==r.f?q.r:r;ride={f:FE[r.f],k:r.k,T:r.T,s:mix(r.s,e.s,u),a:mix(r.a,e.a,u),rr:r.rr,tilt:mix(r.i,e.i,u),look:nrm(lerp(r.l,e.l,u))}}else ride=null;
     if(a.s=='dish'&&a.d)dz={...dishAim(a.d[0]),yaw:q.d?mix(a.d[1],q.d[1],u):a.d[1]};
@@ -99,11 +100,11 @@ function room(f,code,me){
       if(remote||!up||state=='intro'||posting>n)return;const now=performance.now();if(now-sentAt<(state=='aim'?140:95))return;
       const d=snap(),{t:_,...rest}=d,k=state=='aim'?JSON.stringify(rest):'';if(k&&k==sentS&&now-sentAt<2500)return;sentAt=now;sentS=k;f.set(base+'live',JSON.stringify({w:Math.round(now),n,...d})).catch(()=>{})},
     begin(l,on){if(!o.lead())return;const who=SEATS.filter(here);if(!who.length||posting>n)return;const g=game,more=on&&g.ph=='result'&&g.lg==4&&g.tn<4,was=k=>more?g.who.indexOf(k):-1,sum=who.map(k=>was(k)<0?0:g.tour[was(k)]||0),pts=(g.md??mode)=='points';
-      post({ph:'play',m:floor(random()*1e9),lv:l,who,md:g.md??mode,lg:g.lg??legs,h:more?(g.h||[]).map(a=>who.map(k=>was(k)<0?0:a[was(k)]||0)):[],cur:behind(sum),k:0,P:who.map(()=>[0,pts?LEVELS[l].par:LEVELS[l].shots0,null,0,0,2,2,0,0]),tk:[],dn:[],bs:[],tx:[],t:0,g:newGust(l),tour:sum,tn:more?g.tn:0})},
+      post({ph:'play',m:floor(random()*1e9),lv:l,who,md:g.md??mode,lg:g.lg??legs,h:more?(g.h||[]).map(a=>who.map(k=>was(k)<0?0:a[was(k)]||0)):[],cur:behind(sum),k:0,P:who.map(()=>[0,pts?LEVELS[l].par:LEVELS[l].shots0,null,0,0,2,2,0,0]),tk:[],dn:[],bs:[],tx:[],t:0,g:newGust(l),tour:sum,tn:more?g.tn:0,rk:who.map((k,i)=>k==me?set_.roos[0]:more?g.rk?.[g.who.indexOf(k)]??i:i)})},
     toLobby(){if(o.lead()&&posting<=n)post({ph:'lobby',lv,md:mode,lg:legs})},pick(l,m=mode,k=legs){if(o.lead()&&posting<=n&&(l!=lv||m!=mode||k!=legs)){set_.mode=m;set_.legs=k;opts();post({ph:'lobby',lv:l,md:m,lg:k})}},
     resultButtons(){const l=o.lead(),mid=legs>1&&tourN<legs;$('#next').hidden=!l||legs>1&&!mid;$('#again').hidden=!l||mid;$('#waitlead').hidden=l;txt('#waitlead',`${seats[leadKey()]?.name||'The host'} picks what's next.`);txt('#menu',l?mid?'End match':'Change match':'Leave room');$('#menu').style.gridColumn=l&&!mid?'':'1/-1'},
     draw(){const l=o.lead(),k=SEATS.filter(k=>seats[k]),on=k.filter(here);txt('#rc',code);$('#seats').innerHTML=SEATS.map(q=>{const s=seats[q],i=on.indexOf(q);return s?`<li class="${s.on?'':'away'}"><i style="background:${i<0?'#a79bc9':TEAM[i].a}"></i>${esc(s.name)}${q==me?' (you)':s.on?'':', away'}</li>`:'<li class="free">Open seat</li>'}).join('');
-      drawLevels('#levels2');for(const b of $('#levels2').children){b.disabled=!l;b.querySelector('em').remove()}drawPicks('#picks2',mode,legs,l);txt('#modeText2',matchText(mode,legs,2));$('#startgame').hidden=!l;$('#startgame').disabled=on.length<2;say(l?on.length<2?'Send the link to a friend. You need at least two frogs.':'':`${seats[leadKey()]?.name||'The host'} picks the match and starts.`)},
+      drawLevels('#levels2');for(const b of $('#levels2').children){b.disabled=!l;b.querySelector('em').remove()}drawPicks('#picks2',mode,legs,l);txt('#modeText2',matchText(mode,legs,2));$('#startgame').hidden=!l;$('#startgame').disabled=on.length<2;say(l?on.length<2?'Send the link to a friend. You need at least two players.':'':`${seats[leadKey()]?.name||'The host'} picks the match and starts.`)},
     leave(note){if(gone)return;gone=true;offs.forEach(x=>x());document.removeEventListener('visibilitychange',shown);try{lock?.release()}catch{}
       if(!note){f.drop(base+'seats/'+me+'/on').cancel().catch(()=>{});f.set(base+'seats/'+me+(game?.ph=='lobby'?'':'/on'),game?.ph=='lobby'?null:false).catch(()=>{})}
       ON=null;remote=false;lobby=!!note;ride=null;P=[];txt('#menu','All levels');$('#menu').style.gridColumn='';$('#again').hidden=false;$('#waitlead').hidden=true;count=+$('#count [aria-pressed=true]').dataset.n;if(CODEOK.test(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search);
@@ -119,7 +120,7 @@ function room(f,code,me){
     offs.push(f.on(base+'game',take,bad));offs.push(f.on(base+'live',hear,bad))});
   return o}
 /* the online screen */
-function drawLobby(){$('#joinbox').hidden=!!ON;$('#roombox').hidden=!ON;$('#onleave').hidden=!ON;$('#onback').setAttribute('aria-label',ON?'Leave room and go back':'Back');if(ON)ON.draw()}
+function drawLobby(){drawCrew('#crew2',1);$('#joinbox').hidden=!!ON;$('#roombox').hidden=!ON;$('#onleave').hidden=!ON;$('#onback').setAttribute('aria-label',ON?'Leave room and go back':'Back');if(ON)ON.draw()}
 $('#goonline').hidden=!FIREBASE;$('#nick').value=keep('name');
 $('#goonline').onclick=()=>{wake();lobby=true;say('');ui();if(!$('#nick').value)$('#nick').focus()};
 $('#onback').onclick=$('#onleave').onclick=()=>{if(ON)return ON.leave();lobby=false;say('');ui()};

@@ -4,25 +4,28 @@ const txt=(e,s)=>{e=$(e);if(e.textContent!=s)e.textContent=s};
 function ui(){
   const play=!['title','result','pass'].includes(state),full=set_.hud=='full';
   $('#title').hidden=state!='title'||lobby;$('#online').hidden=state!='title'||!lobby;$('#result').hidden=state!='result';$('#pass').hidden=state!='pass';$('#hud').hidden=!play;$('#pause').hidden=!paused&&!menuUp;if(paused||menuUp)drawMenu();
-  if(state=='title'){if(lobby)drawLobby();else{drawLevels();drawPicks('#picks',set_.mode,+set_.legs);txt('#modeText',matchText(set_.mode,+set_.legs,count))}}$('#skip').hidden=!ON?.canSkip();
+  if(state=='title'){if(lobby)drawLobby();else{drawCrew('#crew',count);drawLevels();drawPicks('#picks',set_.mode,+set_.legs);txt('#modeText',matchText(set_.mode,+set_.legs,count))}}$('#skip').hidden=!ON?.canSkip();
   if(!P[cur])return;const c=TEAM[cur],p=P[cur],solo=P.length<2&&!ON;
-  $('#who i').style.background=c.a;txt('#who span',who(cur));drawBoard();txt('#pts',total(cur));$('#pts').hidden=!full;
+  $('#who i').style.background=solo?PAL[KIND[crew[cur]]].suit:c.a;txt('#who span',who(cur));drawBoard();txt('#pts',total(cur));$('#pts').hidden=!full;
   $('#shots').innerHTML=Array.from({length:max(shotsFor(),p.shots)},(_,i)=>`<b class="${i<p.shots?'':'x'}"></b>`).join('');$('#shots').setAttribute('aria-label',p.shots+' shots left');txt('#par','Par '+C.par);
   $('#prog').hidden=!solo||!full||pointsMode();if(solo)$('#prog').innerHTML=C.stars.map((s,i)=>`<i><b style="width:${clamp((p.pts-(C.stars[i-1]||0))/(s-(C.stars[i-1]||0)),0,1)*100}%"></b></i>`).join('');
   $('#chain').hidden=chain<1||state=='aim'||state=='intro';txt('#chain b','×'+times());txt('#chain small',shotPts?`Combo. +${shotPts}`:'Combo');
   $('#lookbar').hidden=!looking;$('#mini').hidden=!full||looking||state=='intro'||state=='sink';$('#wind').hidden=state=='intro'||state=='sink';
   $('#loft').hidden=state!='aim'||looking||swingOn||remote;$('#undo').hidden=!swingOn;$('#power').hidden=state!='aim'||!pow||remote;$('#power').classList.toggle('swing',swingOn);
-  $('#jets').innerHTML=`${ICO('jet',p.jets||fuel>0)}<span>${p.jets}</span>${ICO('boot',p.grips)}<span>${p.grips}</span>`;$('#jets').setAttribute('aria-label',`Jetpack: ${p.jets} left. Grip boots: ${p.grips} left`);
-  $('#acts').hidden=state!='fly'||looking||remote;txt('#jet small',p.jets?`Hold to fly. ${p.jets} left`:fuel>0?'Hold to fly':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets&&fuel<=0;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim'&&!remote)setLoft(loft);
-  $('#last').hidden=!lastPow||swingOn;$('#last').style.left=lastPow*100+'%';
+  $('#jets').innerHTML=`${ICO('jet',p.jets)}<span>${p.jets}</span>${ICO('boot',p.grips)}<span>${p.grips}</span>`;$('#jets').setAttribute('aria-label',`Jetpack: ${p.jets} left. Grip boots: ${p.grips} left`);
+  $('#acts').hidden=state!='fly'||looking||remote;txt('#jet small',p.jets?p.jets+' left':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim'&&!remote)setLoft(loft);$('#power em').style.width=(1-sweet())*100+1+'%';$('#flip').hidden=W3;
+  drawBag();$('#last').hidden=!lastPow||swingOn;$('#last').style.left=lastPow*100+'%';
   $('#lie').hidden=looking||remote||state!='aim'||!W3||power()==1&&lie!='ice'||pow>0;if(W3)txt('#lie',C.ground[lie]+(power()<1?`: ${Math.round((1-power())*100)}% less power`:': you will slide'));
   $('#brief').hidden=state!='intro';if(state=='intro'){txt('#brief b',C.name);txt('#brief em',`Par ${C.par}`);txt('#brief u',`${shotsFor()} shots each`.replace(P.length<2?' each':'#',''));txt('#brief small',(P.length>1?`${who(cur)} goes first${tourN?' with the lowest score':''}. `:'')+(pointsMode()?MODES.points[1]:C.idea));txt('#brief i',legs>1?`Level ${tourN+1} of ${legs}`:MODES[mode][0])}
   const tip=looking?'Drag to look around. Pinch to zoom.':remote?ON.tip():{intro:'Tap to start',aim:pow?'':!p.n?'Drag down to pull back, slide to aim. Push back up to cancel.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
   if(tip||state!='aim')txt('#tip',tip);$('#tip').hidden=!tip&&!(state=='aim'&&pow);
   if(state=='pass'){txt('#pass h2',who(cur)+"'s turn");txt('#pass p',`${C.name}, par ${C.par}. ${p.shots} shot${p.shots==1?'':'s'} left. Pass the phone, then tap.`)}}
-function drawLevels(box='#levels'){$(box).innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==lv}" class="${l.kind}"><b>${l.name}</b><small>${l.kind=='space'?'Space':'Planet'}, par ${l.par}</small><em aria-label="${starsFor(l,best[l.id]).split('★').length-1} of 3 stars">${starsFor(l,best[l.id])}</em></button>`).join('')}
+function drawLevels(box='#levels'){$(box).innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==lv}" class="${l.kind}"><b>${l.name}</b><small>${l.trial?'Trial, ':l.kind=='space'?'Space, ':'Planet, '}par ${l.par}</small><em aria-label="${starsFor(l,best[l.id]).split('★').length-1} of 3 stars">${starsFor(l,best[l.id])}</em></button>`).join('')}
 $('#levels').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.i==lv)return;load(+b.dataset.i);drawLevels();$('#levels').children[lv].focus({preventScroll:true})};
 $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;count=+b.dataset.n;for(const q of $('#count').children)q.setAttribute('aria-pressed',q==b);ui()};
+// who plays which kangaroo: one button each. Tap to change
+function drawCrew(box,n){$(box).innerHTML=Array.from({length:n},(_,i)=>`<button data-i="${i}" aria-label="${n>1?`Player ${i+1}: `:''}${ROOS[set_.roos[i]]}. Tap to change"><i style="background:${n>1?TEAM[i].a:PAL[KIND[set_.roos[i]]].suit}"></i><b>${ROOS[set_.roos[i]]}${n>1?'':`<small>${CAST[set_.roos[i]][3]}</small>`}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}
+let showRoo=0;for(const id of['#crew','#crew2'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;set_.roos[i]=(set_.roos[i]+1)%ROOS.length;showRoo=i;opts();note(520,.12,'triangle',780,.14);ui();$(id).children[i]?.focus({preventScroll:true})};
 const pause=v=>{if(['title','result','pass'].includes(state))v=false;if(v){letGo();tab='scores'}paused=v;menuUp=false;ui()};
 $('#play').onclick=()=>{wake();start(count)};$('#again').onclick=()=>{wake();const l=legs>1?(lv+1)%LEVELS.length:lv;if(ON)return ON.begin(l);if(l!=lv)load(l);start(count)};$('#next').onclick=()=>{wake();const l=(lv+1)%LEVELS.length,on=tourN<legs;if(ON)return ON.begin(l,on);load(l);start(count,on)};
 $('#menu').onclick=$('#quit').onclick=e=>{paused=false;if(ON)return e.currentTarget.id=='menu'&&ON.lead()?ON.toLobby():ON.leave();pos=fresh();nup=SN;set('title')};$('#ready').onclick=()=>{wake();set('aim')};
@@ -30,16 +33,21 @@ $('#resume').onclick=()=>{if(menuUp){menuUp=false;return ui()}pause(false)};$('#
 const LOUD={on:'Loud',low:'Quiet',off:'Off'},opts=()=>{txt('#sound',LOUD[set_.sound]);{const m=set_.music!='off';txt('#music',LOUD[set_.music]);$('#tunes').setAttribute('aria-pressed',m);$('#tunes').setAttribute('aria-label',m?'Music is on':'Music is off');$('#tunes line').setAttribute('visibility',m?'hidden':'visible')}txt('#hudset',set_.hud=='full'?'Full':'Clean');txt('#guide',set_.guide=='full'?'Full path':'Half path');txt('#meter',set_.meter=='on'?'On':'Off');try{localStorage.setItem('hopstronauts.set',JSON.stringify(set_))}catch{}};
 $('#hudset').onclick=()=>{set_.hud=set_.hud=='full'?'clean':'full';opts();ui()};$('#meter').onclick=()=>{set_.meter=set_.meter=='on'?'off':'on';opts()};$('#guide').onclick=()=>{set_.guide=set_.guide=='full'?'half':'full';opts()};
 const hName=l=>isRoll(l)?'Roll':l<30?'Low':l<66?'Medium':'High';
-const setLoft=l=>{loft=clamp(Math.round(l),0,100);const s=$('#height');s.style.setProperty('--v',loft/100);s.setAttribute('aria-valuenow',loft);s.setAttribute('aria-valuetext',hName(loft));txt('#hname','Height: '+hName(loft).toLowerCase())};
-{ // height slider: touch anywhere on it, and the dotted arc previews the change
-  const s=$('#height');let on=false;const go=e=>{const r=s.getBoundingClientRect();setLoft((e.clientX-r.left-18)/(r.width-36)*100);peek=1.8};
+const cName=c=>{const a=abs(c);return a?(a<.4?'Slight ':a<.8?'':'Hard ')+(c<0?'left':'right'):'Straight'},capital=s=>s[0].toUpperCase()+s.slice(1);
+const setLoft=l=>{loft=clamp(Math.round(l),0,100);const s=$('#height');s.style.setProperty('--v',loft/100);s.setAttribute('aria-valuenow',loft);s.setAttribute('aria-valuetext',hName(loft));txt('#hname small',hName(loft));showCurve()};
+const showCurve=()=>{const s=$('#curve'),r=isRoll(loft);s.style.setProperty('--v',(curve+1)/2);s.setAttribute('aria-valuenow',Math.round(curve*100));s.setAttribute('aria-valuetext',cName(curve));s.classList.toggle('dull',r);txt('#cname small',r?'Not on a roll':capital(cName(curve)))};
+const setCurve=c=>{curve=abs(c)<.1?0:clamp(+c.toFixed(2),-1,1);showCurve()}; // a dead spot in the middle, so straight is easy to find
+const shape=()=>({roll:isRoll(loft),cv:isRoll(loft)?0:curve,up:[...nup],gl:!!arm.glide,mg:!!arm.mag}); // everything about a shot besides its direction and speed
+// height and curve sliders: touch anywhere on one, and the dotted arc previews the change
+for(const[id,to,by]of[['#height',v=>setLoft(v*100),d=>setLoft(loft+d*4)],['#curve',v=>setCurve(v*2-1),d=>setCurve(clamp((Math.round(curve*10)+d)/10,-1,1)||0)]]){
+  const s=$(id);let on=false;const go=e=>{const r=s.getBoundingClientRect();to((e.clientX-r.left-18)/(r.width-36));peek=1.8;if(coach)coach[id]=1};
   s.onpointerdown=e=>{on=true;try{s.setPointerCapture(e.pointerId)}catch{}go(e)};s.onpointermove=e=>{if(on)go(e)};s.onpointerup=s.onpointercancel=()=>{on=false};
-  s.onkeydown=e=>{const d={ArrowLeft:-4,ArrowDown:-4,ArrowRight:4,ArrowUp:4}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();setLoft(loft+d);peek=1.8}}
+  s.onkeydown=e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();by(d);peek=1.8;if(coach)coach[id]=1}}
 // in-game buttons act as the finger lifts, because phones can drop the click that follows a quick drag
 let pressed=-1e9;const press=(id,fn)=>{const b=$(id);
   b.onpointerup=e=>{const hit=document.elementFromPoint(e.clientX,e.clientY);if(pinch||!hit||!b.contains(hit))return;pressed=performance.now();fn(hit)};
   b.onclick=e=>{if(performance.now()-pressed>500)fn(e.target)}};
-press('#mini',()=>setLook(true));press('#back',()=>setLook(false));press('#home',()=>{mz=1;pan=[0,0]});press('#aimhome',()=>{yaw=0});
+press('#mini',()=>setLook(true));press('#back',()=>setLook(false));press('#home',()=>{mz=1;pan=[0,0]});press('#flip',()=>{mapSide=-mapSide;pan=[0,0]});press('#aimhome',()=>{yaw=0});
 press('#undo',()=>letGo());press('#skip',()=>ON?.skip());press('#grip',()=>useGrip());
 for(const id of['#guidebook','#book2'])$(id).onclick=()=>{$('#help').hidden=false;$('#help .roll').scrollTop=0;$('#helpok').focus({preventScroll:true})};$('#helpok').onclick=()=>{$('#help').hidden=true};press('#stop',()=>pause(true));
 // the little course map: planets or terrain from above
@@ -51,6 +59,7 @@ function drawMini(){const o=[],el=(x,z,a,b,f,q='')=>o.push(`<ellipse cx="${x}" c
   for(const[k,wd]of[[ROLE.ink,4.6],[ROLE.move,2.2]])for(const f of FE)if(f.t=='belt'){const p=[];for(let s=0;s<=f.len;s+=1.5)p.push(flatXZ(f.pa.pt(0,s)).map(v=>v.toFixed(1)).join());f.leaps.forEach(l=>l&&p.length&&o.push(`<polyline points="${[l.pts[0],l.pts[20],l.pts[40]].map(q=>flatXZ(q).map(v=>v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${k}" stroke-width="${wd*.5}" stroke-dasharray="2 2"/>`));o.push(`<polyline points="${p.join(' ')}" fill="none" stroke="${k}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`)}
   for(const f of FE){if(f.t=='belt'||f.t=='swim')continue;const[x,z]=flatXZ(f.pa.pt(0,(f.len||0)/2));f.t=='rings'?el(x,z,2.8,2.8,'#ffd23c','stroke="#25e2da" stroke-width="1.6"'):f.foe?el(x,z,f.r,f.r,ROLE.danger,'fill-opacity=".45" stroke="#ff4630" stroke-width="1"'):el(x,z,1.7,1.7,f.t=='posts'?ROLE.bounce:f.t=='chimes'?ROLE.score:ROLE.move,'stroke="#1d1147" stroke-width=".9"')}
   jellyAt.forEach(j=>{const[x,z]=flatXZ(j.p);el(x,z,1.7,1.7,ROLE.bounce,'stroke="#1d1147" stroke-width=".9"')});
+  GEAR.forEach(q=>{const[x,z]=flatXZ(q.p);el(x,z,1.7,1.7,q.t=='gong'?ROLE.score:q.t=='mill'?ROLE.bounce:q.t=='door'?'#a06bff':ROLE.move,'stroke="#1d1147" stroke-width=".9"')});
   ITEMS.forEach(q=>{const[x,z]=flatXZ(q.p);el(x,z,1.5,1.5,'#ffffff','stroke="#1d1147" stroke-width=".9"')});
   const h=flatXZ(HP);el(h[0],h[1],4,4,'#1fe0d0','stroke="#1d1147" stroke-width="1.8"');TEAM.forEach((c,i)=>o.push(`<circle id="m${i}" r="3.2" fill="${c.a}" stroke="#fff" stroke-width="1.4" visibility="hidden"/>`));o.push('<circle id="mTo" r="2.6" fill="none" stroke="#fff" stroke-width="1.8" visibility="hidden"/><circle id="mMe" r="4" fill="#fff" stroke="#1d1147" stroke-width="1.8"/>');
   const s=$('#mini svg');s.setAttribute('viewBox',box.join(' '));s.innerHTML=o.join('');s.style.aspectRatio=box[2]+'/'+box[3]}
