@@ -12,7 +12,7 @@ let looking=false,mz=1,pan=[0,0],mapSide=1; // map view: look only, never launch
 let zoom=0,zt=0,ahead=null,aimAt=null,gust=[0,0],tour=[],tourN=0; // zoom 0 = behind the frog, 1 = whole map
 let eye=[2,9,-9],at=[0,7,0],cu=[0,1,0],cdir=[0,0,-1];
 const set_={roos:[0,1,2,3],hud:'full',guide:'full',meter:'on',music:'on',sound:'on',mode:'classic',legs:1};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
-if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!ROOS[k]))set_.roos=[0,1,2,3];crew=[...set_.roos];
+if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!PICKS.includes(k)))set_.roos=[0,1,2,3];crew=[...set_.roos];
 const bump={}; // springy wobble per gadget
 function pull(p,g){ // gravity, plus wind and geysers on world levels
   if(W3){const d=[p[0],p[1]+C.R,p[2]],l=len(d),a=d.map(v=>-v/l*C.G);

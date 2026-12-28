@@ -11,7 +11,7 @@ Play it at https://stonebull1993.github.io/hopstronauts/
 - Trick Shots: five one-hop puzzles, each harder than the last, with unlimited tries
 - Four trial levels: Slingshot Stars (visible gravity), Boomerang Bend (dogleg), Ribbon Reef (double dogleg with an island finish), Mail Route (chase the mail robot)
 - Two ways to hop: pull back on the picture, or set Aim, Power, Height and Curve on sliders and tap Hop
-- Six dogs and five kangaroos to play as, with faces that change as you play
+- Ten dogs and five kangaroos to play as, with faces that change as you play
 - Two kinds of match: Classic (reach the hatch) and Points (par shots each, most points wins), as one level or a best of four
 - On iPhone: open the link in Safari, then Share > Add to Home Screen
 

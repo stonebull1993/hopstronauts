@@ -43,7 +43,7 @@ function room(f,code,me){
   const shown=()=>{awake()};document.addEventListener('visibilitychange',shown);
   // the whole match in one small note
   const pack=()=>({ph:'play',m:game.m,lv,who:game.who,cur,k:game.k+1,P:P.map(p=>[p.pts,p.shots,r3(p.pos),+p.cup,+p.done,p.jets,p.grips,p.n,p.laps,p.bag]),md:mode,lg:legs,h:hist,tk:[...taken],dn:FE.filter(f=>f.down).map(f=>f.i),bs:FE.filter(f=>f.sel).map(f=>f.i),tx:FE.map(f=>f.ph?+f.ph.toFixed(2):0),t:+t.toFixed(2),g:newGust(lv),tour,tn:tourN,rk:mine2(crew,game.who)});
-  const mine2=(k,w)=>w.map((q,i)=>q==me?set_.roos[0]:k[i]??i),kinds=(k,w)=>mine2(w.map((_,i)=>cast(k?.[i])?k[i]:i),w),cast=k=>Number.isInteger(k)&&!!CAST[k]; // each phone fills in its own kangaroo; the rest is what the others said
+  const mine2=(k,w)=>w.map((q,i)=>q==me?set_.roos[0]:k[i]??i),kinds=(k,w)=>mine2(w.map((_,i)=>cast(k?.[i])?k[i]:i),w),cast=k=>PICKS.includes(k); // each phone fills in its own kangaroo; the rest is what the others said
   const result=g=>({...g,ph:'result',tour:g.P.map((p,i)=>(g.tour[i]||0)+p[0]),tn:g.tn+1,h:[...(g.h||[]),g.P.map(p=>p[0])]});
   const nextUp=(g,from,skip)=>{const N=g.P.length;for(let k=1;k<=N;k++){const i=(from+k)%N;if(!g.P[i][4]&&i!=skip&&(here(g.who[i])||g.who[i]==me))return i}return-1};
   function take(v){ // a new turn, a new match, a result or back to the lobby
