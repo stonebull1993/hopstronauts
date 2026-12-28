@@ -9,13 +9,23 @@ const rate=g=>g<1?g:2;
 // when the usual spot is blocked, try higher, then closer, then (unless aiming) round to the side. [distance, extra height, turn]
 const SPOTS=[[1,0,0],[1,2.4,0],[.85,4,0],[.7,5.4,0],[.55,6.4,0],[1,9,0],[.45,9,0],[.95,1.5,.6],[.95,1.5,-.6],[.9,3.5,1.1],[.9,3.5,-1.1]];
 let camOpt=0,clearT=0;
-function seeFrog(e,l,u,aiming,dt){const a=add(pos,u,.7),b=sub(e,pos),at1=([k,h,y])=>add(add(pos,y?turn(b,u,y):b,k),u,h),N=aiming?7:SPOTS.length,s0=rate(sight(a,e));
+function seeFrog(e,l,u,aiming,dt,o=pos){const a=add(o,u,.7),b=sub(e,o),at1=([k,h,y])=>add(add(o,y?turn(b,u,y):b,k),u,h),N=aiming?7:SPOTS.length,s0=rate(sight(a,e));
   clearT=s0>=2?clearT+dt:0;if(camOpt>=N||clearT>.45)camOpt=0;let c=at1(SPOTS[camOpt]);
   if((camOpt?rate(sight(a,c)):s0)<2){let best=-1,k=0;for(let i=0;i<N;i++){const q=i?rate(sight(a,at1(SPOTS[i]))):s0;if(q>best+.02){best=q;k=i}if(q>=2)break}camOpt=k;c=at1(SPOTS[k])}
-  if(SPOTS[camOpt][2])l=add(pos,turn(sub(l,pos),u,SPOTS[camOpt][2])); // went round to the side: look from there too
+  if(SPOTS[camOpt][2])l=add(o,turn(sub(l,o),u,SPOTS[camOpt][2])); // went round to the side: look from there too
   // turn the lens until the frog sits comfortably inside the picture
-  const f=add(pos,u,.3),top=innerWidth<innerHeight?.36:.27,off=q=>Math.acos(clamp(dot(nrm(sub(q,c)),nrm(sub(f,c))),-1,1));for(let i=0;i<12&&off(l)>top;i++)l=lerp(l,f,.2);
+  const f=add(o,u,.3),top=innerWidth<innerHeight?.36:.27,off=q=>Math.acos(clamp(dot(nrm(sub(q,c)),nrm(sub(f,c))),-1,1));for(let i=0;i<12&&off(l)>top;i++)l=lerp(l,f,.2);
   return[c,l]}
+// Follow: ride along the planned arc. At the far end the camera settles behind the landing and looks at it, and at the near end it is the usual view of the dog.
+// The arc is worked out afresh as the sliders move, so the view moves with it
+function rideArc(dt,e0,l0,u0){const o=ahead.o,N=o.length-1;if(follow.auto){follow.v=calm?1:min(1,follow.v+dt/clamp(N/115,.8,2.4));follow.u=sst(0,1,follow.v);if(follow.v>=1)follow.auto=false}const f=follow.u;
+  const way=i=>sub(o[min(N,i+3)],o[max(0,i-3)]),upAt=p=>{const g=near(p);return W3||g.gap<6?g.n:nrm(add(g.n,[0,1,0],(g.gap-6)*.3))};
+  const i=Math.round(f*N),q=o[i],dq=nrm(way(i)),nq=upAt(q);let E=add(add(q,dq,-8),nq,3.2),L=add(q,dq,5),U=nq;focus=f<1?q:ahead.p;
+  if(f<.12){const w=sst(0,.12,f);E=lerp(e0,E,w);L=lerp(l0,L,w);U=nrm(lerp(u0,U,w))}
+  if(f<.8)return[E,L,U,9];
+  const p=ahead.p,n=ahead.n||upAt(p),d=flat(way(N),n),r=ahead.rest?min(16,len(sub(ahead.rest.p,p))):['jelly','push','hoop'].includes(ahead.kind)?9:3; // back off for the little hops that follow, or for something big
+  const[e1,l1]=seeFrog(add(add(p,d,-(8+r*.5)),n,5+r*.35),add(p,d,ahead.rest?r*.45:0),n,true,dt,p),w=sst(.8,1,f);return[lerp(E,e1,w),lerp(L,l1,w),nrm(lerp(U,n,w)),mix(9,5,w)]}
+const following=()=>state=='aim'&&!!follow&&!looking&&ahead?.o.length>8;
 function camera(dt){
   let e,l,u=SN,k=4;
   if(state=='title'){const c=fresh(),f=turn(SF,SN,.42+(calm?0:sin(t*.35)*.3));e=add(add(c,f,6.6),SN,1.2);l=add(c,SN,-1.35);if(innerWidth>innerHeight)l=add(add(c,SN,.7),crs(f,SN),-3.1);k=3}
@@ -26,10 +36,10 @@ function camera(dt){
   else if(state=='aim'){const f=turn(bdir,nup,yaw);cdir=f;const K=W3?0:sst(.1,.8,-dot(nrm(sub(HP,pos)),nup)); // K: on the underside of a planet the course is below the horizon, so rise up and look down past the edge
     e=add(add(pos,f,-8.5-2.5*K),nup,(W3?4.8:4.2)+15*K);l=add(add(pos,f,7),nup,(W3?1.6:.8)-7*K);u=nup;k=6;
     if(aimPow()&&ahead&&set_.guide=='full'){aimAt=aimAt?ez(aimAt,ahead.p,5,dt):[...ahead.p];const D=min(W3?60:46,len(sub(aimAt,pos))),w=min(1,D/12)*.5; // back off until the landing fits
-      e=add(add(pos,f,-8.5-D*(W3?.12:.2)),nup,max(4.2+D*(W3?.3:.36),4.2+15*K));l=lerp(l,add(pos,sub(aimAt,pos),.55),w);k=5}else aimAt=null}
+      e=add(add(pos,f,-8.5-D*(W3?.12:.2)),nup,max(4.2+D*(W3?.3:.36),4.2+15*K));l=lerp(l,add(pos,sub(aimAt,pos),.55),w);k=5}else aimAt=null;if(following()){if(follow.u<.12)[e,l]=seeFrog(e,l,u,true,dt);[e,l,u,k]=rideArc(dt,e,l,u)}}
   else{const g=gNow.n?gNow:near(pos);if(state=='fly'&&len(vel)>3)cdir=nrm(ez(cdir,nrm(vel),2.6,dt));u=W3||g.gap<5?g.n:nrm(add(g.n,[0,1,0],(g.gap-5)*.3));
     const d=state=='dish'||state=='ride',b=W3&&!d?nrm(add(flat(cdir,u).map(v=>v*1.6),cdir)):cdir;e=add(add(pos,b,d?-12:-10.5),cu,state=='ride'?5.2:d?4:4.4);l=add(pos,b,6);k=7;if(ride?.k=='foe'){e=add(add(pos,flat(b,u),big(-13,-9)),u,big(4.5,3.5));l=add(pos,u,.6)}}
-  if(!['title','intro','sink'].includes(state)&&!(state=='result'&&P[cur]?.cup)&&zoom<.6)[e,l]=seeFrog(e,l,u,state=='aim',dt);
+  if(!['title','intro','sink'].includes(state)&&!(state=='result'&&P[cur]?.cup)&&zoom<.6&&!following())[e,l]=seeFrog(e,l,u,state=='aim',dt);
   zoom=mix(zoom,LIVE.includes(state)?zt:0,1-exp(-9*dt));
   mzS=mix(mzS,mz,1-exp(-10*dt));panS=ez(panS,pan,14,dt);
   if(zoom>.002){const z=sst(0,1,zoom),pt=innerWidth<innerHeight,x=panS[0],zz=panS[1],D=mapSize(mzS)/tanHalf(); // straight above the part being looked at, with the hatch end up
@@ -41,7 +51,8 @@ function camera(dt){
   if(zoom<.1){const g=near(eye),gp=C.blocks&&W3?g.gap+land(g.x,g.z)-street(g.x,g.z):g.gap;if(gp<1.3)eye=add(eye,g.n,1.3-gp)} // never under the ground, not even on the way
   const pt=innerWidth<innerHeight;lift1=mix(lift1,zoom>.3?0:state=='aim'?(pt?.3:.1):LIVE.includes(state)?.06:0,1-exp(-5*dt))}
 let lift1=0; // slides the whole picture up a little, so the frog clears the controls
-const frogAt=()=>state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
+// while following, the thing being looked at is the landing. Whatever it lands on must stay in the picture, so the clear view stops a little short of it
+const frogAt=()=>following()&&focus?add(focus,nrm(sub(eye,focus)),min(2.5,len(sub(eye,focus))*.4)):state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
 // a clear view, for moving things: 1 = draw it, 0 = it stands between the lens and the dog, or against the lens. Same rule as CLEAR in render.js.
 // What the dog is standing on, or being shaken by, stays
 function outOfView(g,m,f,d,L){const k=hypot(m[0],m[1],m[2]),r=g.r*.8*max(k,hypot(m[4],m[5],m[6])),c=g.c,p=[0,1,2].map(e=>m[e]*c[0]+m[4+e]*c[1]+m[8+e]*c[2]+m[12+e]),v=sub(p,eye),a=dot(v,d),o=sub(p,f),l=len(o);
@@ -85,6 +96,7 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
   P.forEach((p,i)=>{if(p.fly){const k=floor((t-p.fly.t0)*60);if(k<p.fly.path.length){hopper(i,M(facing(p.fly.path[max(0,k)],[sin(k*.2),0,cos(k*.2)],cu),RX(k*.16),S(R)),true);return}p.fly=null}
     if(i!=cur&&!p.cup&&!['title','result'].includes(state)&&len(sub(p.pos,fresh()))>.5){const n=underfoot(p.pos);hopper(i,M(frame(p.pos,heading(p.pos,n),n),S(R)))}});
   if(inTrick()&&state=='aim')trail.forEach((p,i)=>put(gLow,M(T(...p),S(.1*(1+zoom*2.2*mzS)+(i==trail.length-1?.2:0))),[1,.45,.72,1],.9)); // where the last try went
+  if(following()&&focus&&follow.u<1)put(gLow,M(T(...focus),S(.34+sin(t*20)*.05)),[1,1,1,1],1);
   if(ahead&&(state=='fly'||state=='ride'||aimPow())){const half=set_.guide=='half',q=half?ahead.o.slice(0,ahead.o.length*.45|0):ahead.o,big=1+zoom*2.2*mzS,fl=state=='fly'||state=='ride',gapN=zoom>.5?14:7,col=hex(LAND[ahead.kind][1]);
     for(let i=fl?10:4,k=0;i<q.length;i+=gapN,k++){const hot=ahead.boost&&i>=ahead.boost,m=M(T(...q[i]),S((fl?.1:.17)*big*(hot?1.35:1)));put(gLow,m,k%2?one:hot?[1,.3,.62,1]:[1,.82,.24,1],1);if(!W3&&!fl)ghost.push([gGhost,m,[1,1,1,.34],1,0])}
     if(!W3&&!half&&!fl)ghost.push([gGhost,M(T(...ahead.p),S(.42*big)),[...col,.6],1,0]);
@@ -145,7 +157,7 @@ const clearView=p=>{if(!W3)return true;for(let i=1;i<10;i++)if(near(lerp(eye,p,i
 const put2=(e,p)=>{const x=p[0].toFixed(1),y=p[1].toFixed(1);if(e.getAttribute('cx')!=x)e.setAttribute('cx',x);if(e.getAttribute('cy')!=y)e.setAttribute('cy',y)};
 function marker(){
   {const box=$('#floats');while(box.children.length<floats.length)box.append(document.createElement('span'));for(let i=0;i<box.children.length;i++){const e=box.children[i],f=floats[i],q=f&&project(add(f.p,cu,1.1)),h=!f||!q.on;if(e.hidden!=h)e.hidden=h;if(h)continue;if(e.textContent!=f.s){e.textContent=f.s;e.className=f.bad?'bad':''}e.style.opacity=min(1,f.l*2.6).toFixed(2);e.style.transform=`translate(${(q.X+f.dx).toFixed(1)}px,${(q.Y-14-(1.15-f.l)*48).toFixed(1)}px) translate(-50%,-50%)`}}
-  placeTags();drawOthers();drawCoach();
+  placeTags();drawOthers();drawCoach();if(follow&&!$('#scrub').hidden)$('#scrub i').style.bottom=(follow.u*100).toFixed(1)+'%';
   {const sw=state=='ride'&&ride?.k=='swim',a=$('#air');if(a.hidden==sw)a.hidden=!sw;if(sw)a.firstElementChild.style.width=clamp(ride.s/8,0,1)*100+'%'}
   const live=LIVE.includes(state),full=set_.hud=='full',shot=ahead&&((state=='fly'||state=='ride')&&ahead.o.length>14||aimPow()>0),show=shot&&set_.guide=='full',way=$('#way');
   const hide=!live&&state!='intro';if(way.hidden!=hide)way.hidden=hide;
@@ -203,7 +215,7 @@ const boot=d=>{load(LEVELS[d?.lv]?d.lv:0);opts();if(d?.P?.length){({P,cur,count}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 fromLink();
 requestAnimationFrame(frame1);
-if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,chaseAt,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},begin,setShot(y,p,l,c){yaw=y;setLoft(l);setCurve(c);setPower(p);showShot();ui()},get PL(){return PL},step,get hb(){return hb},
+if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,chaseAt,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},begin,get stepsOpen(){return stepsOpen},get follow(){return follow&&{u:follow.u,on:following(),focus,kind:ahead?.kind,p:ahead?.p}},beat,hitAt,sweet,get swingT(){return swing},setShot(y,p,l,c){yaw=y;setLoft(l);setCurve(c);setPower(p);showShot();ui()},get PL(){return PL},step,get hb(){return hb},
   plan(y,p,l,c=0){return predict(pos,kick(bdir,nup,y,p,l,charge()),0,.35,{...shape(),roll:isRoll(l),cv:isRoll(l)?0:c})},strike,startSwing,get swing(){return{on:swingOn,s:swing,fill:hitAt(swing)}},get loft(){return loft},get s(){return{state,pos:[...pos],vel:[...vel],P,cur,taken:taken.size,dew:DEW.length,chain,used:[...used],hp:HP,lie,gust,lv,tour,jets:P[cur]?.jets,grips:P[cur]?.grips,grip:hb.grip,hops:hb.hops,ride:ride?.k,rideT:ride?.T,shotPts,feats:FE.map(f=>f.t),gap:gNow.gap}},
   put(p){P[cur].pos=p;begin()},cam(e,l,u){eye=e;at=l;cu=u;zoom=0},FE:()=>FE,poke(q){pos=[...q];vel=[0,0,0];cool=0},taxi(f){return taxiS(f,t)[0]},useGrip,useJet,get rideObj(){return ride},set lite(v){lite=v},get verts(){return chunks.reduce((a,m)=>a+m.k/3,0)},R};
 }

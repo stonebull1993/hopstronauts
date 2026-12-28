@@ -87,16 +87,16 @@ const times=()=>max(1,chain),combo=()=>{chain++;note(pitch(chain),.3,'triangle',
 function gadget(id,pts,label){if(used.has(id))return;used.add(id);combo();gain(pts*chain,label+xN());if(inTrick())trickStep();ui()}
 const power=()=>C.rough&&lie=='moss'?C.rough:FEEL[lie][0]; // long courses have deeper rough
 /* the perfect-hit meter: pulling sets how far, then the bar fills and empties. Full = most accurate, never stronger */
-let swingOn=false,swing=0,peek=0,setPow=0;const built=()=>setPow>0&&!remote&&state=='aim'&&!(drag&&!drag.turn); // setPow: power chosen with the slider. It stays until the hop, so the whole shot can be made without pulling back
+let swingOn=false,swing=0,peek=0,setPow=0,follow=null,focus=null,planYaw=0,mistap='';const built=()=>setPow>0&&!remote&&state=='aim'&&!(drag&&!drag.turn); // setPow: power chosen with the slider. It stays until the hop, so the whole shot can be made without pulling back
 const BEAT=1.4,sweet=()=>.92+.05*abs(curve),beat=()=>coach?2.1:BEAT,hitAt=s=>.5-.5*cos(s*2*PI/beat());
 const aimPow=()=>state!='aim'||looking?0:pow||(peek>0?lastPow||.6:0); // touching the height slider previews the arc
 function startSwing(){if(remote)return;swingOn=true;swing=0;ui()}
 function strike(s=swing){if(!swingOn||remote)return;swingOn=false;const a=hitAt(s),B=beat(),early=s%B<B/2,k=sweet();launch(a>=k?{perfect:1}:{off:(k-a)/k,side:early?-1:1})}
 function launch(hit){
-  if(looking||remote||state!='aim')return;swingOn=false;const planned=pow;if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
+  if(looking||remote||state!='aim')return;swingOn=false;follow=null;const planned=pow;planYaw=yaw;mistap=hit?.off?hit.side<0?'early':'late':'';if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
   used.clear();trail=[];trailN=0;from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
   P[cur].shots--;P[cur].n++;coachShot();chain=0;breath=8;shotPts=0;hb={hops:null,roll:isRoll(loft),grip:false,from:[...pos],...shape(),from:[...pos]};arm={};dewRun=0;lastJet=-9;slow=0;air=0;cool=.35;spin=0;pow=setPow=0;note(140,.35,'sine',760,.22);note(90,.2,'triangle',50,.25);burst(pos,lie=='sand'?'#ffe09a':'#ffffff',12,5);set('fly');
-  if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>.12)pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
+  if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>(inTrick()?0:.12))pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
 const flingDir=()=>turn(dz.mid,dz.n,dz.yaw);
 // one tap, two tools: in the air it fires the jetpack, and once you are hopping it arms the grip boots
 function tapAir(x=0){
@@ -161,7 +161,7 @@ function endTurn(){
   let n=cur;do n=(n+1)%P.length;while(P[n].done);const same=n==cur;cur=n;if(!same)setLook(false);begin();if(!same)set('pass')}
 function begin(){const p=P[cur];pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=setPow=0;curve=0;arm={};pay=1;chain=0;
   gust=newGust(lv);
-  swingOn=false;peek=0;set('aim')}
+  swingOn=false;follow=null;peek=0;set('aim')}
 LEVELS.forEach(l=>l.shots0=l.par+3);
 function tidy(){taken.clear();for(const f of FE){f.fall=f.fall&&[];if('down'in f)f.down=false;if(f.L)f.tilt=-1;if(f.t=='belt')f.sel=0}} // the course as it was at the start
 const behind=t=>t.indexOf(min(...t)); // in a longer match, whoever has the fewest points goes first

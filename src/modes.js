@@ -7,8 +7,8 @@ const matchText=(m,l,n)=>`${MODES[m][1]}${l>1?` Four levels, one running total${
 function drawPicks(box,m,l,on=true){$(box).innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" aria-pressed="${k==m}">${MODES[k][0]}</button>`).join('')+[1,4].map(k=>`<button data-l="${k}" aria-pressed="${k==l}">${k>1?'Best of 4':'1 level'}</button>`).join('');for(const b of $(box).children)b.disabled=!on}
 $('#picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)set_.mode=b.dataset.m;else set_.legs=+b.dataset.l;opts();ui()};
 // everyone's points, right under the main card
-let boardS='';function drawBoard(){const el=$('#board');if(inTrick()){const s=C.steps.map(([id,n])=>`<div class="${used.has(id)?'did':''}"><u>${used.has(id)?'✓':''}</u><b>${n}</b></div>`).join('')+`<div><u></u><b>Hatch</b></div>${tries>3?`<p>${C.tip}</p>`:''}`;el.hidden=looking;if(s!=boardS){boardS=s;el.innerHTML=s}return}
-  if(P.length<2){if(!el.hidden)el.hidden=true;return}
+let boardS='';function drawBoard(){const el=$('#board');if(inTrick()){const bar=`<button aria-expanded="${stepsOpen}"><b>${stepsOpen||tries<4?'Steps':'Steps and hint'}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${stepsOpen?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}"/></svg></button>`,s=bar+(!stepsOpen?'':C.steps.map(([id,n])=>`<div class="${used.has(id)?'did':''}"><u>${used.has(id)?'✓':''}</u><b>${n}</b></div>`).join('')+`<div><u></u><b>Hatch</b></div>${mistap?`<p>Tapped ${mistap}, so it drifted ${mistap=='early'?'left':'right'}. Your sliders kept the plan.</p>`:tries>3?`<p>${C.tip}</p>`:''}`);el.hidden=looking;el.classList.toggle('shut',!stepsOpen);if(s!=boardS){boardS=s;el.innerHTML=s}return}
+  el.classList.remove('shut');if(P.length<2){if(!el.hidden)el.hidden=true;return}
   const o=standing(),top=total(o[0]),s=(legs>1?`<small>Level ${min(tourN+1,legs)} of ${legs}</small>`:'')+o.map(i=>`<div class="${i==cur?'on':''}"><i style="background:${TEAM[i].a}"></i><b>${esc(who(i))}</b>${P[i].cup?'<u>In</u>':''}<span class="${top&&total(i)==top?'lead':''}">${total(i)}</span></div>`).join('');
   el.hidden=false;if(s!=boardS){boardS=s;el.innerHTML=s}}
 function scoreTable(){

@@ -64,11 +64,14 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .crew{display:flex;gap:6px;margin-bottom:8px}.crew button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 3px #1d114722;font-weight:900;font-size:15px;padding:0 6px}.crew i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #1d1147}.crew svg{flex:none;width:14px;height:14px}.crew path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.crew b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crew small{font-size:13px;font-weight:700;margin-left:7px;opacity:.75}.crew:has(button:nth-child(3)) svg{display:none}.crew:has(button:nth-child(4)) button{font-size:13px;gap:4px;padding:0 3px}.crew:has(button:nth-child(4)) i{width:11px;height:11px}
 #bag{display:flex;gap:7px;pointer-events:auto}#bag button{display:grid;justify-items:center;align-content:center;min-width:52px;min-height:56px;padding:3px 7px;border-radius:15px;background:var(--paper);box-shadow:0 4px 0 #1d114733;font-weight:900;font-size:13px;line-height:1.1}#bag .ic{width:30px;height:30px}#bag [aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--ink)}#bag .auto{opacity:.85}
 #lookbar{display:flex;gap:8px;pointer-events:auto}#lookbar button,#aimhome{background:var(--paper);border-radius:16px;padding:0 18px;min-height:52px;font-weight:900;box-shadow:0 4px 0 #1d114733}#lookbar #back{background:var(--pink);color:#fff;font-size:18px}#aimhome{pointer-events:auto;min-height:44px}.low:has(#aimhome:not([hidden])) #tip{display:none}
-#loft{pointer-events:auto;background:var(--paper);border-radius:20px;padding:7px 14px 9px;width:min(340px,100%);text-align:center;box-shadow:0 4px 0 #1d114733}#hname{font-size:15px;font-weight:900}
-.bar{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;text-align:start}.bar b{font-size:15px;font-weight:900;line-height:1.15}.bar small{display:block;font-size:13px;font-weight:700;white-space:nowrap}
+#loft{pointer-events:auto;background:var(--paper);border-radius:20px;padding:7px 14px 9px;width:min(372px,100%);text-align:center;box-shadow:0 4px 0 #1d114733}
+.nudge{position:relative;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:4px solid var(--ink);background:#1fe0d0;display:grid;place-items:center;touch-action:none}.nudge[data-for=height]{background:var(--sun)}.nudge[data-for=curve]{background:var(--pink)}.nudge svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.nudge::after{content:"";position:absolute;inset:-10px -7px}.nudge:active{transform:scale(.88)}#hname{font-size:15px;font-weight:900}
+.bar{display:grid;grid-template-columns:78px auto minmax(0,1fr) auto;gap:6px;align-items:center;text-align:start}.bar b{font-size:15px;font-weight:900;line-height:1.15}.bar small{display:block;font-size:13px;font-weight:700;white-space:nowrap}
 .dial{position:relative;height:44px;touch-action:none;cursor:pointer}.dial::before{content:"";position:absolute;inset:17px 4px;border-radius:6px;background:#1d114726}.dial i{position:absolute;top:4px;left:calc(var(--v)*(100% - 36px));width:36px;height:36px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}.dial:focus-visible{outline:3px solid var(--ink);border-radius:14px}.dial.mid::after{content:"";position:absolute;left:calc(50% - 2px);top:9px;bottom:9px;width:4px;border-radius:2px;background:#1d114766}.dial.mid i{background:var(--pink);z-index:1}.dial.dull{opacity:.35}.dial.pow::after{content:"";position:absolute;left:4px;top:17px;bottom:17px;width:calc(var(--v)*(100% - 36px) + 14px);border-radius:6px;background:linear-gradient(90deg,var(--sun),var(--pink))}.dial.pow i{background:#1fe0d0;z-index:1}
 .wheel{position:relative;height:44px;touch-action:none;cursor:ew-resize;border-radius:12px;overflow:hidden}.wheel::before{content:"";position:absolute;inset:7px 0;border-radius:10px;background:repeating-linear-gradient(90deg,#1d114799 0 3px,#0000 3px 26.180px) calc(50% + 11.600px + var(--x)) 0/26.180px 100%,#1d11471f;-webkit-mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000);mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000)}.wheel i{position:absolute;left:calc(50% - 4px);top:2px;bottom:2px;width:8px;border-radius:4px;background:#1fe0d0;border:2px solid var(--ink)}.wheel:focus-visible{outline:3px solid var(--ink)}
-#story{margin:0 0 4px;font-size:15px;line-height:1.4}#hop{pointer-events:auto;background:var(--pink);color:#fff;border-radius:18px;min-height:54px;min-width:170px;padding:0 26px;font:400 23px/1 "Titan One",system-ui,sans-serif;box-shadow:0 5px 0 #b3265b}#hop.now{background:#1fe0d0;color:var(--ink);box-shadow:0 5px 0 #0c8f88}
+#story{margin:0 0 4px;font-size:15px;line-height:1.4}#scrub{position:absolute;right:20px;top:24%;height:26%;width:10px;border-radius:5px;background:#fff7e299;box-shadow:0 0 0 2.5px var(--ink)}#scrub u{position:absolute;left:-7px;top:-24px;width:24px;height:24px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 2.5px var(--ink),inset 0 0 0 2.5px var(--ink)}#scrub i{position:absolute;left:-10px;width:30px;height:30px;margin-bottom:-15px;border-radius:50%;background:#1fe0d0;border:3px solid var(--ink)}
+.trick #board{pointer-events:auto}.trick #board button{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:32px;padding:0 5px;background:none;font:inherit;width:100%;text-align:start;position:relative}.trick #board button::after{content:"";position:absolute;inset:-9px -8px}.trick #board svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ink);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}.trick #board.shut{width:auto}
+#go{display:flex;gap:8px;justify-content:center}#follow{pointer-events:auto;touch-action:none;background:var(--paper);border-radius:18px;min-height:54px;padding:0 15px 0 10px;display:flex;align-items:center;gap:6px;font-weight:900;font-size:16px;box-shadow:0 5px 0 #1d114733}#follow .ic{width:32px;height:32px}#follow[aria-pressed=true]{background:#1fe0d0;box-shadow:0 5px 0 #0c8f88}#hop{pointer-events:auto;background:var(--pink);color:#fff;border-radius:18px;min-height:54px;min-width:170px;padding:0 26px;font:400 23px/1 "Titan One",system-ui,sans-serif;box-shadow:0 5px 0 #b3265b}#hop.now{background:#1fe0d0;color:var(--ink);box-shadow:0 5px 0 #0c8f88}
 #jets{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;margin-top:5px}#jets .ic{width:22px;height:22px;margin-right:-2px}#jets .ic+span+.ic{margin-left:6px}#jets .x{opacity:.25}
 
 #acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(360px,100%);pointer-events:auto}#acts button{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--paper);border-radius:18px;min-height:60px;padding:6px 10px;font-weight:900;line-height:1.15;text-align:start;box-shadow:0 4px 0 #1d114733}#acts small{display:block;font-size:13px;font-weight:700}#acts button:disabled{opacity:.45}#acts [aria-pressed=true]{background:#1fe0d0}
@@ -118,7 +121,7 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
 #seats{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#seats li{display:flex;align-items:center;gap:8px;background:#ffe9b0;border-radius:12px;padding:8px 10px;min-height:40px;font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#seats i{flex:none;width:14px;height:14px;border-radius:50%}#seats .free{background:none;box-shadow:inset 0 0 0 2px #1d114733;font-weight:700}#seats .away{opacity:.5}
 .levels button:disabled{cursor:default}.go:disabled{background:#cfc6e6;box-shadow:0 5px 0 #a79bc9;color:var(--ink)}
 #stars{font-size:44px;line-height:1;color:#e79a00;letter-spacing:4px}
-@media(min-aspect-ratio:1/1){.low{justify-items:start;right:auto;width:min(340px,40vw)}#brief{text-align:start}}@media(max-height:480px){.low{right:auto}#tip{max-width:24ch;text-align:start}.low{width:auto;right:10px;max-width:none}#loft{position:absolute;right:0;bottom:0;width:300px;padding:5px 12px}.dial,.wheel{height:36px}.dial::before{inset:14px 4px}.dial.pow::after{top:14px;bottom:14px}.dial i{top:1px;width:34px;height:34px}.wheel::before{inset:4px 0}.left{grid-template-columns:auto auto;align-items:start}#mini{grid-column:2;grid-row:1/3}#board{width:130px;grid-column:1;grid-row:2}}
+@media(min-aspect-ratio:1/1){.low{justify-items:start;right:auto;width:min(340px,40vw)}#brief{text-align:start}}@media(max-height:480px){.low{right:auto}#tip{max-width:24ch;text-align:start}.low{width:auto;right:10px;max-width:none}#loft{position:absolute;right:0;bottom:0;width:324px;padding:5px 12px}.nudge{width:30px;height:30px}.nudge::after{inset:-3px -6px}.dial,.wheel{height:36px}.dial::before{inset:14px 4px}.dial.pow::after{top:14px;bottom:14px}.dial i{top:1px;width:34px;height:34px}.wheel::before{inset:4px 0}.left{grid-template-columns:auto auto;align-items:start}#mini{grid-column:2;grid-row:1/3}#board{width:130px;grid-column:1;grid-row:2}}
 @media(max-height:600px){.card{max-height:calc(100vh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch}#help,#pause,#online,#tricks{padding:10px 14px}.bar2{padding:6px 10px}#help .card,#online .card,#tricks .card,#pause .card{overflow:hidden}.opt{margin-bottom:5px}}
 @media(max-height:700px){.lede,#modeText{display:none}.sheet{padding-top:16px}.card{padding:14px}}
 @media(max-height:480px){#tunes,#gear{top:auto;right:auto;bottom:14px}#gear{left:14px}#tunes{left:72px}#title{align-items:flex-start}.sheet{flex-direction:row;padding:10px 14px;gap:14px}h1{font-size:40px}#title .card{width:min(520px,64%)}#modeText{display:none}#mini{width:38px}#mini svg{width:38px}}
@@ -136,6 +139,7 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
   <div id="p0" class="pchip" hidden></div><div id="p1" class="pchip" hidden></div><div id="p2" class="pchip" hidden></div><div id="p3" class="pchip" hidden></div>
   <div id="mark" hidden></div><div id="you" hidden></div><div id="land" hidden></div>
   <div id="floats" aria-hidden="true"></div><div id="pop" role="status"></div><div id="hand" aria-hidden="true" hidden><svg viewBox="0 0 48 60"><path d="M17 34V10a5 5 0 0 1 10 0v16l12 3q6 2 5 8l-3 13q-1 6-7 6H22q-4 0-7-4L5 39q-3-5 1-7 4-2 7 1Z" fill="#fff" stroke="#1d1147" stroke-width="3.400" stroke-linejoin="round"/></svg></div>
+  <div id="scrub" aria-hidden="true" hidden><u></u><i></i></div>
   <div class="low">
     <div id="brief" hidden><i></i><b></b><div><em></em><u></u></div><small></small></div>
     <div id="lie" hidden></div><div id="air" role="img" aria-label="Breath left" hidden><i></i><b>Breath</b></div>
@@ -147,11 +151,11 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
     <div id="acts" hidden><button id="jet"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-jet"/></svg><span>Jetpack<small></small></span></button><button id="grip" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-boot"/></svg><span>Grip boots<small></small></span></button></div>
     <div id="bag" role="group" aria-label="Items for this shot" hidden></div>
     <button id="undo" hidden>Cancel</button><button id="skip" hidden>Skip this turn</button>
-    <button id="hop" hidden>Hop</button>
-    <div id="loft"><div class="bar"><b id="tname">Aim<small></small></b><div id="turn" class="wheel" role="slider" tabindex="0" aria-label="Aim, left to right" aria-valuemin="-180" aria-valuemax="180"><i></i></div></div>
-      <div class="bar"><b id="pname">Power<small></small></b><div id="pull" class="dial pow" role="slider" tabindex="0" aria-label="Power, back to forward" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
-      <div class="bar"><b id="hname">Height<small></small></b><div id="height" class="dial" role="slider" tabindex="0" aria-label="Launch height" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
-      <div class="bar"><b id="cname">Curve<small></small></b><div id="curve" class="dial mid" role="slider" tabindex="0" aria-label="Curve, left to right" aria-valuemin="-100" aria-valuemax="100"><i></i></div></div></div>
+    <div id="go" hidden><button id="follow" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cam"/></svg><span>Follow</span></button><button id="hop" hidden>Hop</button></div>
+    <div id="loft"><div class="bar"><b id="tname">Aim<small></small></b><button class="nudge" data-for="turn" data-d="-1" aria-label="Aim a little left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div id="turn" class="wheel" role="slider" tabindex="0" aria-label="Aim, left to right" aria-valuemin="-180" aria-valuemax="180"><i></i></div><button class="nudge" data-for="turn" data-d="1" aria-label="Aim a little right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+      <div class="bar"><b id="pname">Power<small></small></b><button class="nudge" data-for="pull" data-d="-1" aria-label="A little less power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div id="pull" class="dial pow" role="slider" tabindex="0" aria-label="Power, back to forward" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="nudge" data-for="pull" data-d="1" aria-label="A little more power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+      <div class="bar"><b id="hname">Height<small></small></b><button class="nudge" data-for="height" data-d="-1" aria-label="A little lower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div id="height" class="dial" role="slider" tabindex="0" aria-label="Launch height" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="nudge" data-for="height" data-d="1" aria-label="A little higher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+      <div class="bar"><b id="cname">Curve<small></small></b><button class="nudge" data-for="curve" data-d="-1" aria-label="Curve a little left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div id="curve" class="dial mid" role="slider" tabindex="0" aria-label="Curve, left to right" aria-valuemin="-100" aria-valuemax="100"><i></i></div><button class="nudge" data-for="curve" data-d="1" aria-label="Curve a little right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div></div>
   </div>
 </div>
 <div class="sheet" id="title">
@@ -173,7 +177,7 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
     <div class="codeline"><input id="code" aria-label="Room code" placeholder="Code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="soft" id="jn">Join</button></div></div>
   <div id="roombox" hidden><div class="mode"><p>Room code<b id="rc"></b></p><button class="soft" id="share">Share link</button></div><ul id="seats"></ul><div id="picks2" class="picks" role="group" aria-label="Kind of match"></div><p id="modeText2"></p><div id="levels2" class="levels" role="group" aria-label="Choose the first level. Swipe for more"></div><button class="go" id="startgame">Start</button></div>
   <p id="onmsg" role="status"></p><button class="soft wide" id="onleave" hidden>Leave room</button></div></div></div>
-<div class="sheet" id="tricks" hidden><div class="card" role="dialog" aria-label="Trick shots"><div class="bar2"><button class="back" id="trickback" aria-label="Back"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.500 4.500 7 12l7.500 7.500" fill="none" stroke="#1d1147" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Trick shots</h2></div><div class="roll"><p>One hop, unlimited tries. Do every step on the list and the hatch opens. Your sliders stay where you left them, so each try is a small fix to the last one.</p><div id="tricklist"></div></div></div></div>
+<div class="sheet" id="tricks" hidden><div class="card" role="dialog" aria-label="Trick shots"><div class="bar2"><button class="back" id="trickback" aria-label="Back"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.500 4.500 7 12l7.500 7.500" fill="none" stroke="#1d1147" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Trick shots</h2></div><div class="roll"><p>One hop, unlimited tries. Set the sliders, tap Hop, then tap again when the bar is full. A perfect tap goes exactly where you aimed. Do every step on the list and the hatch opens.</p><div id="tricklist"></div></div></div></div>
 <div class="sheet" id="pass" style="justify-content:flex-end" hidden><div class="card"><h2></h2><p>Pass the phone, then tap when you're ready.</p><button class="go" id="ready">Ready</button></div></div>
 <div class="sheet" id="result" style="justify-content:flex-end" hidden><div class="card"><div id="stars"></div><h2></h2><p id="legnote" hidden></p><ol id="rank"></ol><p id="waitlead" hidden></p><button class="go" id="next">Next</button><div class="two"><button class="soft" id="again">Play again</button><button class="soft" id="menu">All levels</button></div></div></div>
 
@@ -202,6 +206,7 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
 <symbol id="i-squir" viewBox="0 0 48 48"><path d="M30 40q14-2 13-18T31 8q6 6 1 13t-3 12Z" fill="#c98552" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="22" cy="33" rx="9" ry="10" fill="#a8693c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 13l1-7 5 5M23 11l5-4v7" fill="#a8693c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="18" cy="18" r="9" fill="#a8693c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 25q8 5 16 0" stroke="#25e2da" stroke-width="5" fill="none"/><circle cx="15" cy="17" r="1.900" fill="#1d1147"/><circle cx="22" cy="17" r="1.900" fill="#1d1147"/></symbol>
 <symbol id="i-mail" viewBox="0 0 48 48"><path d="M22 46V34h5v12Z" fill="#1d1147"/><path d="M7 34V20q0-10 10-10h15q9 0 9 10v14Z" fill="#25e2da" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 34V20q0-10 9-10t9 10v14Z" fill="#ffffff" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 22V6h8v6h-5" fill="#ff4630" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="i-dials" viewBox="0 0 48 48"><path d="M5 12h38M5 25h38M5 38h38" stroke="#1d1147" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="12" r="6.500" fill="#1fe0d0" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="25" r="6.500" fill="#ffd23c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="26" cy="38" r="6.500" fill="#ff3d8b" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-cam" viewBox="0 0 48 48"><path d="M5 40Q14 6 34 14" fill="none" stroke="#ff3d8b" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7.500"/><rect x="14" y="21" width="21" height="17" rx="4" fill="#ffd23c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 27l8-5v15l-8-5Z" fill="#ffffff" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.500" cy="29.500" r="4" fill="#1d1147"/></symbol>
 <symbol id="i-curve" viewBox="0 0 48 48"><path d="M8 42Q6 14 36 12" fill="none" stroke="#1d1147" stroke-width="9" stroke-linecap="round"/><path d="M8 42Q6 14 36 12" fill="none" stroke="#ff3d8b" stroke-width="4.500" stroke-linecap="round"/><path d="M29 3l13 9-13 9Z" fill="#ffd23c" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round"/></symbol>
 <symbol id="i-hop" viewBox="0 0 48 48"><path d="M4 39Q11 6 20 39Q26 19 32 39Q36 29 40 39" fill="none" stroke="#ff3d8b" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 6.5"/><path d="M3 42H45" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="12" r="6" fill="#c9824a" stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="i-jet" viewBox="0 0 48 48"><g stroke="#1d1147" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 15h8v13h-8Z" fill="#ffffff"/><path d="M9 32V15q0-8 5.5-9.5Q20 7 20 15V32Z" fill="#ff7a1f"/><path d="M28 32V15q0-8 5.5-9.5Q39 7 39 15V32Z" fill="#ff7a1f"/><path d="M10.5 34h8l-4 10ZM29.5 34h8l-4 10Z" fill="#ffd23c"/></g></symbol>
@@ -225,7 +230,8 @@ input{font:700 18px/1.2 Nunito,system-ui,sans-serif;color:inherit;background:#ff
 </svg>
 <div class="sheet" id="help" hidden><div class="card" role="dialog" aria-label="Glossary"><div class="bar2"><button class="back" id="helpok" aria-label="Back"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.500 4.500 7 12l7.500 7.500" fill="none" stroke="#1d1147" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Glossary</h2></div><div class="roll" tabindex="0"><h3><i style="background:#ff3d8b"></i>The story</h3><p id="story">A comet hit the Great Biscuit Moon, and now its treats are scattered across the planets. Two crews are racing to fetch them. The <b>Cosmutts</b> are three friends in a patched-up ship. The <b>Wagstronauts</b> are the academy's finest, and they will tell you so.</p><h3><i style="background:#c9824a"></i>Your astronaut</h3><dl>
 <div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-combo"/></svg><dt>Combos</dt><dd>The first thing you use in a shot pays ×1, the second ×2, the third ×3, and on it goes until the shot ends.</dd></div>
-<div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-dials"/></svg><dt>Sliders</dt><dd>Two ways to hop. Pull back on the picture for a quick one, or set Aim, Power, Height and Curve on the sliders and tap Hop.</dd></div>
+<div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-dials"/></svg><dt>Sliders</dt><dd>Two ways to hop. Pull back on the picture for a quick one, or set Aim, Power, Height and Curve on the sliders and tap Hop. The arrows beside a slider move it one small step at a time. Hold one to keep going.</dd></div>
+<div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cam"/></svg><dt>Follow</dt><dd>Once a shot is set, press Follow and slide your thumb. Up flies along the arc to the landing, down comes back. A quick tap flies there by itself. Move the sliders from there and watch the landing shift.</dd></div>
 <div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-curve"/></svg><dt>Curve</dt><dd>Set it before you hop and the shot bends left or right in the air, up to the first thing it touches. The more you curve, the smaller the perfect-hit zone.</dd></div>
 <div><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-hop"/></svg><dt>Last hop</dt><dd>Every landing ends in a hop. A small shot makes a small hop, a big shot makes a big one.</dd></div>
 </dl><h3><i style="background:#ffffff"></i>Items you carry</h3><dl>
@@ -989,16 +995,16 @@ const times=()=>max(1,chain),combo=()=>{chain++;note(pitch(chain),.3,'triangle',
 function gadget(id,pts,label){if(used.has(id))return;used.add(id);combo();gain(pts*chain,label+xN());if(inTrick())trickStep();ui()}
 const power=()=>C.rough&&lie=='moss'?C.rough:FEEL[lie][0]; // long courses have deeper rough
 /* the perfect-hit meter: pulling sets how far, then the bar fills and empties. Full = most accurate, never stronger */
-let swingOn=false,swing=0,peek=0,setPow=0;const built=()=>setPow>0&&!remote&&state=='aim'&&!(drag&&!drag.turn); // setPow: power chosen with the slider. It stays until the hop, so the whole shot can be made without pulling back
+let swingOn=false,swing=0,peek=0,setPow=0,follow=null,focus=null,planYaw=0,mistap='';const built=()=>setPow>0&&!remote&&state=='aim'&&!(drag&&!drag.turn); // setPow: power chosen with the slider. It stays until the hop, so the whole shot can be made without pulling back
 const BEAT=1.4,sweet=()=>.92+.05*abs(curve),beat=()=>coach?2.1:BEAT,hitAt=s=>.5-.5*cos(s*2*PI/beat());
 const aimPow=()=>state!='aim'||looking?0:pow||(peek>0?lastPow||.6:0); // touching the height slider previews the arc
 function startSwing(){if(remote)return;swingOn=true;swing=0;ui()}
 function strike(s=swing){if(!swingOn||remote)return;swingOn=false;const a=hitAt(s),B=beat(),early=s%B<B/2,k=sweet();launch(a>=k?{perfect:1}:{off:(k-a)/k,side:early?-1:1})}
 function launch(hit){
-  if(looking||remote||state!='aim')return;swingOn=false;const planned=pow;if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
+  if(looking||remote||state!='aim')return;swingOn=false;follow=null;const planned=pow;planYaw=yaw;mistap=hit?.off?hit.side<0?'early':'late':'';if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
   used.clear();trail=[];trailN=0;from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
   P[cur].shots--;P[cur].n++;coachShot();chain=0;breath=8;shotPts=0;hb={hops:null,roll:isRoll(loft),grip:false,from:[...pos],...shape(),from:[...pos]};arm={};dewRun=0;lastJet=-9;slow=0;air=0;cool=.35;spin=0;pow=setPow=0;note(140,.35,'sine',760,.22);note(90,.2,'triangle',50,.25);burst(pos,lie=='sand'?'#ffe09a':'#ffffff',12,5);set('fly');
-  if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>.12)pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
+  if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>(inTrick()?0:.12))pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
 const flingDir=()=>turn(dz.mid,dz.n,dz.yaw);
 // one tap, two tools: in the air it fires the jetpack, and once you are hopping it arms the grip boots
 function tapAir(x=0){
@@ -1063,7 +1069,7 @@ function endTurn(){
   let n=cur;do n=(n+1)%P.length;while(P[n].done);const same=n==cur;cur=n;if(!same)setLook(false);begin();if(!same)set('pass')}
 function begin(){const p=P[cur];pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=setPow=0;curve=0;arm={};pay=1;chain=0;
   gust=newGust(lv);
-  swingOn=false;peek=0;set('aim')}
+  swingOn=false;follow=null;peek=0;set('aim')}
 LEVELS.forEach(l=>l.shots0=l.par+3);
 function tidy(){taken.clear();for(const f of FE){f.fall=f.fall&&[];if('down'in f)f.down=false;if(f.L)f.tilt=-1;if(f.t=='belt')f.sel=0}} // the course as it was at the start
 const behind=t=>t.indexOf(min(...t)); // in a longer match, whoever has the fewest points goes first
@@ -1326,14 +1332,14 @@ function ui(){
   $('#prog').hidden=!solo||!full||pointsMode();if(solo)$('#prog').innerHTML=C.stars.map((s,i)=>`<i><b style="width:${clamp((p.pts-(C.stars[i-1]||0))/(s-(C.stars[i-1]||0)),0,1)*100}%"></b></i>`).join('');
   $('#chain').hidden=chain<1||state=='aim'||state=='intro';txt('#chain b','×'+times());txt('#chain small',shotPts?`Combo. +${shotPts}`:'Combo');
   $('#lookbar').hidden=!looking;$('#mini').hidden=!full||looking||state=='intro'||state=='sink';$('#wind').hidden=state=='intro'||state=='sink';
-  $('#loft').hidden=state!='aim'||looking||swingOn||remote;$('#undo').hidden=!swingOn;$('#power').hidden=state!='aim'||!pow||remote||built()&&!swingOn;{const b=built()&&!looking;$('#hop').hidden=!b;$('#hop').classList.toggle('now',swingOn);$('#loft').classList.toggle('built',b);if(b&&swingOn)txt('#hop','Tap!')}if(state=='aim'&&!remote)showShot();$('#power').classList.toggle('swing',swingOn);
+  $('#loft').hidden=state!='aim'||looking||swingOn||remote;$('#undo').hidden=!swingOn;$('#power').hidden=state!='aim'||!pow||remote||built()&&!swingOn;{const b=built()&&!looking;$('#hop').hidden=!b;$('#hop').classList.toggle('now',swingOn);$('#loft').classList.toggle('built',b);if(b&&swingOn)txt('#hop','Tap!');const f=state=='aim'&&!remote&&!looking&&set_.guide=='full'&&pow>.02&&(b&&!swingOn||swingOn&&!setPow);$('#follow').hidden=!f;$('#go').hidden=!b&&!f;$('#follow').setAttribute('aria-pressed',!!follow);txt('#follow span',follow?'Done':'Follow');$('#scrub').hidden=!f||!follow}if(state=='aim'&&!remote)showShot();$('#power').classList.toggle('swing',swingOn);
   $('#jets').innerHTML=`${ICO('jet',p.jets)}<span>${p.jets}</span>${ICO('boot',p.grips)}<span>${p.grips}</span>`;$('#jets').setAttribute('aria-label',`Jetpack: ${p.jets} left. Grip boots: ${p.grips} left`);
   $('#acts').hidden=state!='fly'||looking||remote;txt('#jet small',p.jets?p.jets+' left':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim'&&!remote)setLoft(loft);$('#power em').style.width=(1-sweet())*100+1+'%';$('#flip').hidden=W3;
   drawBag();$('#last').hidden=!lastPow||swingOn;$('#last').style.left=lastPow*100+'%';
   $('#lie').hidden=looking||remote||state!='aim'||!W3||power()==1&&lie!='ice'||pow>0;if(W3)txt('#lie',C.ground[lie]+(power()<1?`: ${Math.round((1-power())*100)}% less power`:': you will slide'));
   $('#brief').hidden=state!='intro';if(state=='intro'){txt('#brief b',C.name);txt('#brief em',`Par ${C.par}`);txt('#brief u',`${shotsFor()} shots each`.replace(P.length<2?' each':'#',''));txt('#brief small',(P.length>1?`${who(cur)} goes first${tourN?' with the lowest score':''}. `:'')+(pointsMode()?MODES.points[1]:C.idea));txt('#brief i',legs>1?`Level ${tourN+1} of ${legs}`:MODES[mode][0])}
-  const tip=looking?'Drag to look around. Pinch to zoom.':remote?ON.tip():{intro:'Tap to start',aim:pow?'':inTrick()?C.how:!p.n?'Pull back to hop, or set the sliders.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
-  if(tip||state!='aim')txt('#tip',tip);$('#tip').hidden=!tip&&!(state=='aim'&&pow)||built()&&!swingOn;
+  const tip=looking?'Drag to look around. Pinch to zoom.':remote?ON.tip():{intro:'Tap to start',aim:follow&&!slid?'Slide up to fly to the landing. Slide down to come back.':pow?'':inTrick()?C.how:!p.n?'Pull back to hop, or set the sliders.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
+  if(tip||state!='aim')txt('#tip',tip);$('#tip').hidden=!tip&&!(state=='aim'&&pow)||built()&&!swingOn&&!(follow&&!slid);
   if(state=='pass'){txt('#pass h2',who(cur)+"'s turn");txt('#pass p',`${C.name}, par ${C.par}. ${p.shots} shot${p.shots==1?'':'s'} left. Pass the phone, then tap.`)}}
 function drawLevels(box='#levels'){$(box).innerHTML=LEVELS.slice(0,COURSES).map((l,i)=>`<button data-i="${i}" aria-pressed="${i==lv}" class="${l.kind}"><b>${l.name}</b><small>${l.trial?'Trial, ':l.kind=='space'?'Space, ':'Planet, '}par ${l.par}</small><em aria-label="${starsFor(l,best[l.id]).split('★').length-1} of 3 stars">${starsFor(l,best[l.id])}</em></button>`).join('')}
 $('#levels').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.i==lv)return;load(+b.dataset.i);drawLevels();$('#levels').children[lv].focus({preventScroll:true})};
@@ -1349,12 +1355,12 @@ const LOUD={on:'Loud',low:'Quiet',off:'Off'},opts=()=>{txt('#sound',LOUD[set_.so
 $('#hudset').onclick=()=>{set_.hud=set_.hud=='full'?'clean':'full';opts();ui()};$('#meter').onclick=()=>{set_.meter=set_.meter=='on'?'off':'on';opts()};$('#guide').onclick=()=>{set_.guide=set_.guide=='full'?'half':'full';opts()};
 const hName=l=>isRoll(l)?'Roll':l<30?'Low':l<66?'Medium':'High';
 const cName=c=>{const a=abs(c);return a?(a<.4?'Slight ':a<.8?'':'Hard ')+(c<0?'left':'right'):'Straight'},capital=s=>s[0].toUpperCase()+s.slice(1);
-const setLoft=l=>{loft=clamp(Math.round(l),0,100);const s=$('#height');s.style.setProperty('--v',loft/100);s.setAttribute('aria-valuenow',loft);s.setAttribute('aria-valuetext',hName(loft));txt('#hname small',hName(loft));showCurve()};
-const showCurve=()=>{const s=$('#curve'),r=isRoll(loft);s.style.setProperty('--v',(curve+1)/2);s.setAttribute('aria-valuenow',Math.round(curve*100));s.setAttribute('aria-valuetext',cName(curve));s.classList.toggle('dull',r);txt('#cname small',r?'Not on a roll':capital(cName(curve)))};
+const setLoft=l=>{loft=clamp(Math.round(l),0,100);const s=$('#height');s.style.setProperty('--v',loft/100);s.setAttribute('aria-valuenow',loft);s.setAttribute('aria-valuetext',hName(loft));txt('#hname small',isRoll(loft)?hName(loft):`${hName(loft)} ${loft}`);showCurve()};
+const showCurve=()=>{const s=$('#curve'),r=isRoll(loft);s.style.setProperty('--v',(curve+1)/2);s.setAttribute('aria-valuenow',Math.round(curve*100));s.setAttribute('aria-valuetext',cName(curve));s.classList.toggle('dull',r);txt('#cname small',r?'Not on a roll':curve?`${Math.round(abs(curve)*100)}% ${curve>0?'right':'left'}`:'Straight')};
 // the power slider and the aim wheel. The wheel turns without end and clicks home when it points at the hatch
-const showShot=()=>{const s=$('#pull');s.style.setProperty('--v',pow);const n=Math.round(pow*100);s.setAttribute('aria-valuenow',n);s.setAttribute('aria-valuetext',n?n+'%':'Not set');txt('#pname small',n?n+'%':'Pull or slide');
-  const w=$('#turn'),d=Math.round(yaw*180/PI),l=!d?'At the hatch':abs(d)+'° '+(d>0?'right':'left');w.style.setProperty('--x',(yaw*WHEEL).toFixed(1)+'px');w.setAttribute('aria-valuenow',d);w.setAttribute('aria-valuetext',l);txt('#tname small',l)};
-const WHEEL=300,setPower=v=>{const was=setPow>0;pow=setPow=v<.03?0:min(1,v);$('#power i').style.width=pow*100+'%';showShot();if(was!=setPow>0)ui()};
+const showShot=()=>{const s=$('#pull');s.style.setProperty('--v',pow);const n=Math.round(pow*200)/2;s.setAttribute('aria-valuenow',n);s.setAttribute('aria-valuetext',n?n+'%':'Not set');txt('#pname small',n?n+'%':'Pull or slide');
+  const w=$('#turn'),d=Math.round(yaw*360/PI)/2,l=!d?'At the hatch':abs(d)+'° '+(d>0?'right':'left');w.style.setProperty('--x',(yaw*WHEEL).toFixed(1)+'px');w.setAttribute('aria-valuenow',d);w.setAttribute('aria-valuetext',l);txt('#tname small',l)};
+const WHEEL=300,setPower=v=>{const was=setPow>0;pow=setPow=v<.03?0:min(1,v);if(!setPow)follow=null;$('#power i').style.width=pow*100+'%';showShot();if(was!=setPow>0)ui()};
 let wheel=0;const setAim=v=>{wheel=clamp(v,-PI,PI);yaw=abs(wheel)<.022?0:wheel;showShot()};
 const setCurve=c=>{curve=abs(c)<.1?0:clamp(+c.toFixed(2),-1,1);showCurve()}; // a dead spot in the middle, so straight is easy to find
 const shape=()=>({roll:isRoll(loft),cv:isRoll(loft)?0:curve,up:[...nup],gl:!!arm.glide,mg:!!arm.mag||!!C.mag}); // everything about a shot besides its direction and speed
@@ -1365,12 +1371,23 @@ for(const[id,to,by]of[['#pull',v=>setPower(clamp(v,0,1)),d=>setPower(pow+d*.01)]
   s.onkeydown=e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();by(d);peek=1.8;if(coach)coach[id]=1}}
 {const w=$('#turn');let x=null;w.onpointerdown=e=>{x=e.clientX;wheel=yaw;try{w.setPointerCapture(e.pointerId)}catch{}};w.onpointermove=e=>{if(x==null)return;setAim(wheel+(e.clientX-x)/WHEEL);x=e.clientX;peek=1.8};w.onpointerup=w.onpointercancel=()=>{x=null};
   w.onkeydown=e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();wheel=yaw;setAim(yaw+d*PI/180);peek=1.8}}
+// the arrows beside each slider: one tap is one small step, finer than a finger can slide. Hold to keep going.
+// Each step lands on a round number, so a shot can be read out and set again
+const stepTo=(v,s,d)=>(d>0?floor(v/s+1e-6)+1:Math.ceil(v/s-1e-6)-1)*s;
+const NUDGE={turn:d=>{yaw=wheel=clamp(stepTo(yaw*180/PI,.5,d),-180,180)*PI/180||0;showShot()},pull:d=>setPower(pow>0?clamp(stepTo(pow*100,.5,d),0,100)/100:d>0?.05:0),
+  height:d=>setLoft(loft+d),curve:d=>{curve=clamp(Math.round(stepTo(curve*100,2,d))/100,-1,1)||0;showCurve()}};
+for(const b of document.querySelectorAll('.nudge')){const id=b.dataset.for,d=+b.dataset.d,go=()=>{if(state!='aim'||remote||looking||swingOn)return stop();NUDGE[id](d);peek=1.8;if(coach)coach['#'+id]=1;note(d>0?760:640,.03,'triangle',d>0?800:600,.05)};let hold=0;const stop=()=>{clearTimeout(hold);hold=0};
+  b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}wake();go();stop();const again=()=>{go();if(hold)hold=setTimeout(again,70)};hold=setTimeout(again,380)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.onclick=e=>{if(!e.detail)go()}}
 // in-game buttons act as the finger lifts, because phones can drop the click that follows a quick drag
 let pressed=-1e9;const press=(id,fn)=>{const b=$(id);
   b.onpointerup=e=>{const hit=document.elementFromPoint(e.clientX,e.clientY);if(pinch||!hit||!b.contains(hit))return;pressed=performance.now();fn(hit)};
   b.onclick=e=>{if(performance.now()-pressed>500)fn(e.target)}};
 press('#mini',()=>setLook(true));press('#back',()=>setLook(false));press('#home',()=>{mz=1;pan=[0,0]});press('#flip',()=>{mapSide=-mapSide;pan=[0,0]});press('#aimhome',()=>{yaw=0;showShot()});
-press('#undo',()=>letGo());{const h=$('#hop');let hit=-1e9;h.addEventListener('pointerdown',()=>{if(swingOn){hit=performance.now();strike()}});press('#hop',()=>{if(performance.now()-hit>700)go()})} // the second tap counts the moment it touches
+press('#undo',()=>letGo());{ // tap Follow, or press it and push the thumb up without letting go
+  const b=$('#follow');let y=null,moved=false;b.onpointerdown=e=>{y=e.clientY;moved=false;try{b.setPointerCapture(e.pointerId)}catch{}};
+  b.onpointermove=e=>{if(y==null)return;if(!moved){if(abs(e.clientY-y)<8)return;moved=true;if(!follow)startFollow(false)}scrub(e.clientY-y);y=e.clientY};
+  b.onpointerup=()=>{const tap=y!=null&&!moved;y=null;if(tap){wake();toggleFollow()}};b.onpointercancel=()=>{y=null};b.onclick=e=>{if(!e.detail)toggleFollow()}}
+{const h=$('#hop');let hit=-1e9;h.addEventListener('pointerdown',()=>{if(swingOn){hit=performance.now();strike()}});press('#hop',()=>{if(performance.now()-hit>700)go()})} // the second tap counts the moment it touches
 press('#skip',()=>ON?.skip());press('#grip',()=>useGrip());
 for(const id of['#guidebook','#book2'])$(id).onclick=()=>{$('#help').hidden=false;$('#help .roll').scrollTop=0;$('#helpok').focus({preventScroll:true})};$('#helpok').onclick=()=>{$('#help').hidden=true};press('#stop',()=>pause(true));
 // the little course map: planets or terrain from above
@@ -1396,8 +1413,8 @@ const matchText=(m,l,n)=>`${MODES[m][1]}${l>1?` Four levels, one running total${
 function drawPicks(box,m,l,on=true){$(box).innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" aria-pressed="${k==m}">${MODES[k][0]}</button>`).join('')+[1,4].map(k=>`<button data-l="${k}" aria-pressed="${k==l}">${k>1?'Best of 4':'1 level'}</button>`).join('');for(const b of $(box).children)b.disabled=!on}
 $('#picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)set_.mode=b.dataset.m;else set_.legs=+b.dataset.l;opts();ui()};
 // everyone's points, right under the main card
-let boardS='';function drawBoard(){const el=$('#board');if(inTrick()){const s=C.steps.map(([id,n])=>`<div class="${used.has(id)?'did':''}"><u>${used.has(id)?'✓':''}</u><b>${n}</b></div>`).join('')+`<div><u></u><b>Hatch</b></div>${tries>3?`<p>${C.tip}</p>`:''}`;el.hidden=looking;if(s!=boardS){boardS=s;el.innerHTML=s}return}
-  if(P.length<2){if(!el.hidden)el.hidden=true;return}
+let boardS='';function drawBoard(){const el=$('#board');if(inTrick()){const bar=`<button aria-expanded="${stepsOpen}"><b>${stepsOpen||tries<4?'Steps':'Steps and hint'}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${stepsOpen?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}"/></svg></button>`,s=bar+(!stepsOpen?'':C.steps.map(([id,n])=>`<div class="${used.has(id)?'did':''}"><u>${used.has(id)?'✓':''}</u><b>${n}</b></div>`).join('')+`<div><u></u><b>Hatch</b></div>${mistap?`<p>Tapped ${mistap}, so it drifted ${mistap=='early'?'left':'right'}. Your sliders kept the plan.</p>`:tries>3?`<p>${C.tip}</p>`:''}`);el.hidden=looking;el.classList.toggle('shut',!stepsOpen);if(s!=boardS){boardS=s;el.innerHTML=s}return}
+  el.classList.remove('shut');if(P.length<2){if(!el.hidden)el.hidden=true;return}
   const o=standing(),top=total(o[0]),s=(legs>1?`<small>Level ${min(tourN+1,legs)} of ${legs}</small>`:'')+o.map(i=>`<div class="${i==cur?'on':''}"><i style="background:${TEAM[i].a}"></i><b>${esc(who(i))}</b>${P[i].cup?'<u>In</u>':''}<span class="${top&&total(i)==top?'lead':''}">${total(i)}</span></div>`).join('');
   el.hidden=false;if(s!=boardS){boardS=s;el.innerHTML=s}}
 function scoreTable(){
@@ -1417,14 +1434,21 @@ const onMap=i=>i!=cur&&P[i]&&!P[i].cup&&len(sub(P[i].pos,fresh()))>.5;
 function drawOthers(){const live=LIVE.includes(state),mini=!$('#mini').hidden;for(let i=0;i<4;i++){const e=$('#m'+i),on=onMap(i);if(e&&mini){e.setAttribute('visibility',on?'visible':'hidden');if(on)put2(e,flatXZ(P[i].pos))}chip('#p'+i,on&&P[i].pos,on?who(i):'',live&&on&&zoom>.35,24,TEAM[i].b)}}
 
 let drag=null,pinch=null,tapT=0;const touch=new Map();
-const setLook=v=>{if(v){letGo();mapSide=!W3&&P.length&&near(pos).n[1]<-.2?-1:1}looking=v;zt=v?1:0;mz=1;pan=[0,0];if(P.length)ui()};
+const setLook=v=>{if(v){letGo();follow=null;mapSide=!W3&&P.length&&near(pos).n[1]<-.2?-1:1}looking=v;zt=v?1:0;mz=1;pan=[0,0];if(P.length)ui()};
 const middle=()=>{const q=[...touch.values()];return[(q[0].x+q[1].x)/2,(q[0].y+q[1].y)/2]};
 // slide the map with the finger: metres per pixel depends on how far out the camera is
 const slide=(dx,dy)=>{const m=C.map,k=mapSize()*2/innerHeight;pan=[clamp(pan[0]-dx*k*mapSide,-m.w,m.w),clamp(pan[1]-dy*k*1.08,-m.l+4,m.l-4)]};
 const CLOSE=.32,mapZoom=v=>{mz=clamp(v,CLOSE,1);if(mz>.97)pan=pan.map(v=>v*.8)};
 const spread=()=>{const[a,b]=[...touch.values()];return max(20,hypot(a.x-b.x,a.y-b.y))};
 const letGo=()=>{const had=swingOn||pow!=setPow;drag=null;swingOn=false;if(had){pow=setPow;$('#power i').style.width=pow*100+'%';showShot();ui()}};
-const go=()=>{if(state=='aim'&&!remote&&!looking&&!swingOn&&pow>.02)set_.meter=='on'&&!inTrick()?startSwing():launch()};
+const go=()=>{if(state=='aim'&&!remote&&!looking&&!swingOn&&pow>.02){follow=null;set_.meter=='on'?startSwing():launch()}};
+// Follow: the camera travels along the planned arc. u is how far along it is, 0 = the dog, 1 = the landing. The thumb drives it: up is forward, down is back.
+// A plain tap flies there by itself. A shot that was pulled moves onto the sliders first, so nothing is lost
+const canFollow=()=>state=='aim'&&!remote&&!looking&&pow>.02;
+const startFollow=auto=>{if(!canFollow())return;if(swingOn){swingOn=false;setPow=pow}follow={u:0,v:0,auto};focus=null;note(420,.3,'sine',840,.12);ui()};
+const toggleFollow=()=>{if(follow){follow=null;ui()}else startFollow(true)};
+const scrub=dy=>{if(!follow)return;follow.auto=false;follow.u=clamp(follow.u-dy/min(innerHeight*.42,340),0,1);if(!slid){slid=true;keep('slid',1);ui()}};
+let slid=!!+keep('slid'); // the hint goes away for good once it has been done
 // fingers are counted everywhere, buttons included, so a squeeze that lands on a button never turns into a shot
 addEventListener('pointerdown',e=>{wake();if(paused||$('#hud').hidden)return;const field=e.target==cv;if(e.isPrimary){touch.clear();pinch=null;if(drag)letGo()}
   touch.set(e.pointerId,{x:e.clientX,y:e.clientY});if(field)try{cv.setPointerCapture(e.pointerId)}catch{}
@@ -1445,7 +1469,8 @@ addEventListener('pointermove',e=>{const f=touch.get(e.pointerId);if(f){f.x=e.cl
     else if(pinch.d>1){zt=clamp(out,0,.3);if(out>.3&&LIVE.includes(state)){setLook(true);pinch={d:spread(),z:1,m:middle()}}}return}
   if(drag?.map){if(e.pointerId==drag.id){slide(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY}return}
   if(drag?.steer){if(e.pointerId==drag.id&&ride){const d=e.clientX-drag.x;drag.far=max(drag.far,abs(d));if(drag.far>10)ride.steer=clamp(d/70,-1,1)}return}
-  if(!drag||e.pointerId!=drag.id||state!='aim')return;if(drag.ask){const dx=abs(e.clientX-drag.x),dy=e.clientY-drag.y;if(max(dx,abs(dy))<12)return;drag.ask=false;if(dy>dx){drag.turn=false;setPow=0}drag.x=e.clientX;drag.y=e.clientY}
+  if(!drag||e.pointerId!=drag.id||state!='aim')return;if(drag.ask){const dx=abs(e.clientX-drag.x),dy=e.clientY-drag.y;if(max(dx,abs(dy))<(follow?6:12))return;drag.ask=false;if(follow&&abs(dy)>=dx)drag.scrub=true;else if(dy>dx){drag.turn=false;setPow=0;follow=null}drag.x=e.clientX;drag.y=e.clientY}
+  if(drag.scrub){scrub(e.clientY-drag.y);drag.y=e.clientY;return}
   if(drag.turn){yaw=clamp(drag.yaw-(e.clientX-drag.x)*.0042,-PI,PI);return showShot()}const was=pow>0;pow=clamp((e.clientY-drag.y-14)/min(innerHeight*.3,260),0,1);yaw=clamp(drag.yaw-(e.clientX-drag.x)*.0042,-PI,PI);if(was!=pow>0)ui();$('#power i').style.width=pow*100+'%';showShot()});
 const lift=(e,ok)=>{touch.delete(e.pointerId);if(!touch.size)pinch=null;if(!looking)zt=0;if(!drag||e.pointerId!=drag.id)return;if(drag.steer){const tapped=ok&&drag.far<=10;drag=null;if(ride)ride.steer=0;if(tapped)tapAir();return}if(drag.turn){drag=null;return}if(ok&&!drag.map&&!looking&&state=='aim'&&pow>.02){drag=null;if(inTrick()){setPow=pow;return ui()}go()}else letGo()};
 addEventListener('pointerup',e=>lift(e,true));addEventListener('pointercancel',e=>lift(e,false));document.oncontextmenu=e=>{if(!e.target.matches?.('input'))e.preventDefault()};
@@ -1453,7 +1478,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(looking)mapZoom(mz*2**(e.d
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;const k=e.key;
   if(k==' '&&!looking){e.preventDefault();if(paused)return;wake();if(state=='intro')afterIntro();else if(state=='aim'){if(swingOn)strike();else go()}else tapAir();return}
-  if(state=='fly'&&k=='g')return useGrip();if(state=='fly'&&k=='j'&&!e.repeat)return void useJet();
+  if(state=='aim'&&k=='f'&&!e.repeat)return toggleFollow();if(state=='fly'&&k=='g')return useGrip();if(state=='fly'&&k=='j'&&!e.repeat)return void useJet();
   if(state=='ride'&&!remote&&(k=='ArrowLeft'||k=='ArrowRight')){const s=k=='ArrowLeft'?-1:1;ride.k=='bloom'||ride.k=='swim'?ride.steer=ride.steer==s?0:s:tapAir(s<0?0:innerWidth);return}
   if(k=='Escape'&&looking)return setLook(false);if(k=='Escape'||k=='p')return pause(!paused);if(paused)return;
   if((k=='m'||k=='M')&&LIVE.includes(state))return setLook(!looking);
@@ -1563,9 +1588,10 @@ const gSquir=up((()=>{const m=new Mesh();m.sculpt([{e:[[0,.55,.1],[.34,.42,.36]]
   m.hoop(T(0,.84,-.1),.27,.08,ROLE.score,14,6);for(const s of[-1,1]){m.ball(M(T(s*.15,1.12,-.46),S(.07,.09,.05)),ROLE.ink,8,6);m.ball(M(T(s*.13,1.15,-.5),S(.025)),'#ffffff',5,4)}m.ball(M(T(0,.99,-.58),S(.05,.04,.04)),ROLE.ink,6,5);m.ball(M(T(0,.6,-.52),S(.13,.15,.13)),'#c98a1c',8,6);m.ball(M(T(0,.7,-.52),S(.15,.07,.15)),'#7a5230',8,5);return m})());
 /* ---------- playing the trick shots ----------
    One hop, as many tries as you like. The shot you just made stays on the sliders, so every try is a small correction of the last.
-   There is no wind, no timing and no luck: the same sliders always give the same hop. */
+   There is no wind and no luck: the same sliders and a perfect tap always give the same hop. A mistimed tap drifts, but the sliders keep the plan. */
 const inTrick=()=>mode=='tricks',tricks=()=>LEVELS.map((l,i)=>i).filter(i=>LEVELS[i].trick);
 let trail=[],trailN=0; // the last hop leaves a line of dots, so you can see what to change
+let stepsOpen=false; // the list of steps stays folded away until it is tapped
 let tries=0,trickOn=0; // tries on this puzzle so far, and how many steps this hop has done
 // has this step been done? b is the flight being worked out, so the aiming guide agrees with the real thing
 const stepDone=(id,b)=>used.has(id)||id[0]=='s'&&b?.sl?.includes(+id.slice(1))||id[0]=='q'&&b?.gz?.includes(+id.slice(1));
@@ -1573,10 +1599,10 @@ const shut=b=>inTrick()&&!C.steps.every(s=>stepDone(s[0],b)); // the hatch stays
 const trickBest=l=>+keep('trick.'+l.id)||0,trickOpen=i=>{const a=tricks(),k=a.indexOf(i);return k<1||trickBest(LEVELS[a[k-1]])>0};
 const trickStars=n=>n?n<4?3:n<11?2:1:0,starRow=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function drawTricks(){const a=tricks();$('#tricklist').innerHTML=a.map((i,k)=>{const l=LEVELS[i],n=trickBest(l),open=trickOpen(i);return`<button data-i="${i}" ${open?'':'disabled'}><i>${k+1}</i><span><b>${open?l.name:'Locked'}</b><small>${open?l.how:`Solve number ${k} first`}</small></span><em aria-label="${trickStars(n)} of 3 stars">${open?starRow(trickStars(n)):''}</em></button>`}).join('')}
-function startTrick(i){tricksUp=false;trail=[];if(lv!=i)load(i);start(1);mode='tricks';legs=1;tries=1;freshTry();set('aim')}
+function startTrick(i){tricksUp=stepsOpen=false;trail=[];mistap='';if(lv!=i)load(i);start(1);mode='tricks';legs=1;tries=1;freshTry();set('aim')}
 // put the dog back on the pad. The sliders keep the last shot
 function freshTry(){const p=P[0];Object.assign(p,{shots:9,pos:fresh(),cup:false,done:false,jets:0,grips:0,pts:0,bag:bagNew()});tidy();begin();gust=[0,0];trickOn=0}
-function nextTry(){const k=[yaw,lastPow,loft,curve];tries++;freshTry();yaw=k[0];pow=setPow=k[1];setLoft(k[2]);setCurve(k[3]);ui()}
+function nextTry(){const k=[planYaw,lastPow,loft,curve];tries++;freshTry();yaw=k[0];pow=setPow=k[1];setLoft(k[2]);setCurve(k[3]);ui()}
 function trickWon(){const was=trickBest(C);if(!was||tries<was)keep('trick.'+C.id,tries);P[0].done=true;trickResult();set('result')}
 // called after every physics step: cheer as each step is done
 function trickStep(){const n=C.steps.filter(s=>used.has(s[0])).length;if(n>trickOn){trickOn=n;pop(n==C.steps.length?'Hatch open!':`${n} of ${C.steps.length}`);note(pitch(n*2+2),.35,'triangle',pitch(n*2+2)*1.5,.18);ui()}}
@@ -1586,6 +1612,7 @@ function trickResult(){const n=trickStars(tries),a=tricks(),k=a.indexOf(lv),last
 let tricksUp=false;const showTricks=v=>{tricksUp=v;ui()};
 $('#gotricks').onclick=()=>{wake();showTricks(true);$('#tricks .roll').scrollTop=0};$('#trickback').onclick=()=>showTricks(false);
 $('#tricklist').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){wake();startTrick(+b.dataset.i)}};
+$('#board').onclick=e=>{if(!inTrick()||!e.target.closest('button'))return;stepsOpen=!stepsOpen;note(stepsOpen?620:480,.08,'triangle',stepsOpen?780:380,.08);drawBoard();$('#board button').focus({preventScroll:true})};
 function leaveTricks(open){paused=false;mode=set_.mode;pos=fresh();if(LEVELS[lv].trick)load(0);nup=SN;P=[];tricksUp=open;set('title')}
 /* ---------- music: three little loops written for this game, played live by the phone (no recordings) ----------
    Each bar is 16 steps. A digit or letter is a note of the scale (7 = one octave up), - holds it, . is a rest. */
@@ -1911,13 +1938,23 @@ const rate=g=>g<1?g:2;
 // when the usual spot is blocked, try higher, then closer, then (unless aiming) round to the side. [distance, extra height, turn]
 const SPOTS=[[1,0,0],[1,2.4,0],[.85,4,0],[.7,5.4,0],[.55,6.4,0],[1,9,0],[.45,9,0],[.95,1.5,.6],[.95,1.5,-.6],[.9,3.5,1.1],[.9,3.5,-1.1]];
 let camOpt=0,clearT=0;
-function seeFrog(e,l,u,aiming,dt){const a=add(pos,u,.7),b=sub(e,pos),at1=([k,h,y])=>add(add(pos,y?turn(b,u,y):b,k),u,h),N=aiming?7:SPOTS.length,s0=rate(sight(a,e));
+function seeFrog(e,l,u,aiming,dt,o=pos){const a=add(o,u,.7),b=sub(e,o),at1=([k,h,y])=>add(add(o,y?turn(b,u,y):b,k),u,h),N=aiming?7:SPOTS.length,s0=rate(sight(a,e));
   clearT=s0>=2?clearT+dt:0;if(camOpt>=N||clearT>.45)camOpt=0;let c=at1(SPOTS[camOpt]);
   if((camOpt?rate(sight(a,c)):s0)<2){let best=-1,k=0;for(let i=0;i<N;i++){const q=i?rate(sight(a,at1(SPOTS[i]))):s0;if(q>best+.02){best=q;k=i}if(q>=2)break}camOpt=k;c=at1(SPOTS[k])}
-  if(SPOTS[camOpt][2])l=add(pos,turn(sub(l,pos),u,SPOTS[camOpt][2])); // went round to the side: look from there too
+  if(SPOTS[camOpt][2])l=add(o,turn(sub(l,o),u,SPOTS[camOpt][2])); // went round to the side: look from there too
   // turn the lens until the frog sits comfortably inside the picture
-  const f=add(pos,u,.3),top=innerWidth<innerHeight?.36:.27,off=q=>Math.acos(clamp(dot(nrm(sub(q,c)),nrm(sub(f,c))),-1,1));for(let i=0;i<12&&off(l)>top;i++)l=lerp(l,f,.2);
+  const f=add(o,u,.3),top=innerWidth<innerHeight?.36:.27,off=q=>Math.acos(clamp(dot(nrm(sub(q,c)),nrm(sub(f,c))),-1,1));for(let i=0;i<12&&off(l)>top;i++)l=lerp(l,f,.2);
   return[c,l]}
+// Follow: ride along the planned arc. At the far end the camera settles behind the landing and looks at it, and at the near end it is the usual view of the dog.
+// The arc is worked out afresh as the sliders move, so the view moves with it
+function rideArc(dt,e0,l0,u0){const o=ahead.o,N=o.length-1;if(follow.auto){follow.v=calm?1:min(1,follow.v+dt/clamp(N/115,.8,2.4));follow.u=sst(0,1,follow.v);if(follow.v>=1)follow.auto=false}const f=follow.u;
+  const way=i=>sub(o[min(N,i+3)],o[max(0,i-3)]),upAt=p=>{const g=near(p);return W3||g.gap<6?g.n:nrm(add(g.n,[0,1,0],(g.gap-6)*.3))};
+  const i=Math.round(f*N),q=o[i],dq=nrm(way(i)),nq=upAt(q);let E=add(add(q,dq,-8),nq,3.2),L=add(q,dq,5),U=nq;focus=f<1?q:ahead.p;
+  if(f<.12){const w=sst(0,.12,f);E=lerp(e0,E,w);L=lerp(l0,L,w);U=nrm(lerp(u0,U,w))}
+  if(f<.8)return[E,L,U,9];
+  const p=ahead.p,n=ahead.n||upAt(p),d=flat(way(N),n),r=ahead.rest?min(16,len(sub(ahead.rest.p,p))):['jelly','push','hoop'].includes(ahead.kind)?9:3; // back off for the little hops that follow, or for something big
+  const[e1,l1]=seeFrog(add(add(p,d,-(8+r*.5)),n,5+r*.35),add(p,d,ahead.rest?r*.45:0),n,true,dt,p),w=sst(.8,1,f);return[lerp(E,e1,w),lerp(L,l1,w),nrm(lerp(U,n,w)),mix(9,5,w)]}
+const following=()=>state=='aim'&&!!follow&&!looking&&ahead?.o.length>8;
 function camera(dt){
   let e,l,u=SN,k=4;
   if(state=='title'){const c=fresh(),f=turn(SF,SN,.42+(calm?0:sin(t*.35)*.3));e=add(add(c,f,6.6),SN,1.2);l=add(c,SN,-1.35);if(innerWidth>innerHeight)l=add(add(c,SN,.7),crs(f,SN),-3.1);k=3}
@@ -1928,10 +1965,10 @@ function camera(dt){
   else if(state=='aim'){const f=turn(bdir,nup,yaw);cdir=f;const K=W3?0:sst(.1,.8,-dot(nrm(sub(HP,pos)),nup)); // K: on the underside of a planet the course is below the horizon, so rise up and look down past the edge
     e=add(add(pos,f,-8.5-2.5*K),nup,(W3?4.8:4.2)+15*K);l=add(add(pos,f,7),nup,(W3?1.6:.8)-7*K);u=nup;k=6;
     if(aimPow()&&ahead&&set_.guide=='full'){aimAt=aimAt?ez(aimAt,ahead.p,5,dt):[...ahead.p];const D=min(W3?60:46,len(sub(aimAt,pos))),w=min(1,D/12)*.5; // back off until the landing fits
-      e=add(add(pos,f,-8.5-D*(W3?.12:.2)),nup,max(4.2+D*(W3?.3:.36),4.2+15*K));l=lerp(l,add(pos,sub(aimAt,pos),.55),w);k=5}else aimAt=null}
+      e=add(add(pos,f,-8.5-D*(W3?.12:.2)),nup,max(4.2+D*(W3?.3:.36),4.2+15*K));l=lerp(l,add(pos,sub(aimAt,pos),.55),w);k=5}else aimAt=null;if(following()){if(follow.u<.12)[e,l]=seeFrog(e,l,u,true,dt);[e,l,u,k]=rideArc(dt,e,l,u)}}
   else{const g=gNow.n?gNow:near(pos);if(state=='fly'&&len(vel)>3)cdir=nrm(ez(cdir,nrm(vel),2.6,dt));u=W3||g.gap<5?g.n:nrm(add(g.n,[0,1,0],(g.gap-5)*.3));
     const d=state=='dish'||state=='ride',b=W3&&!d?nrm(add(flat(cdir,u).map(v=>v*1.6),cdir)):cdir;e=add(add(pos,b,d?-12:-10.5),cu,state=='ride'?5.2:d?4:4.4);l=add(pos,b,6);k=7;if(ride?.k=='foe'){e=add(add(pos,flat(b,u),big(-13,-9)),u,big(4.5,3.5));l=add(pos,u,.6)}}
-  if(!['title','intro','sink'].includes(state)&&!(state=='result'&&P[cur]?.cup)&&zoom<.6)[e,l]=seeFrog(e,l,u,state=='aim',dt);
+  if(!['title','intro','sink'].includes(state)&&!(state=='result'&&P[cur]?.cup)&&zoom<.6&&!following())[e,l]=seeFrog(e,l,u,state=='aim',dt);
   zoom=mix(zoom,LIVE.includes(state)?zt:0,1-exp(-9*dt));
   mzS=mix(mzS,mz,1-exp(-10*dt));panS=ez(panS,pan,14,dt);
   if(zoom>.002){const z=sst(0,1,zoom),pt=innerWidth<innerHeight,x=panS[0],zz=panS[1],D=mapSize(mzS)/tanHalf(); // straight above the part being looked at, with the hatch end up
@@ -1943,7 +1980,8 @@ function camera(dt){
   if(zoom<.1){const g=near(eye),gp=C.blocks&&W3?g.gap+land(g.x,g.z)-street(g.x,g.z):g.gap;if(gp<1.3)eye=add(eye,g.n,1.3-gp)} // never under the ground, not even on the way
   const pt=innerWidth<innerHeight;lift1=mix(lift1,zoom>.3?0:state=='aim'?(pt?.3:.1):LIVE.includes(state)?.06:0,1-exp(-5*dt))}
 let lift1=0; // slides the whole picture up a little, so the frog clears the controls
-const frogAt=()=>state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
+// while following, the thing being looked at is the landing. Whatever it lands on must stay in the picture, so the clear view stops a little short of it
+const frogAt=()=>following()&&focus?add(focus,nrm(sub(eye,focus)),min(2.5,len(sub(eye,focus))*.4)):state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
 // a clear view, for moving things: 1 = draw it, 0 = it stands between the lens and the dog, or against the lens. Same rule as CLEAR in render.js.
 // What the dog is standing on, or being shaken by, stays
 function outOfView(g,m,f,d,L){const k=hypot(m[0],m[1],m[2]),r=g.r*.8*max(k,hypot(m[4],m[5],m[6])),c=g.c,p=[0,1,2].map(e=>m[e]*c[0]+m[4+e]*c[1]+m[8+e]*c[2]+m[12+e]),v=sub(p,eye),a=dot(v,d),o=sub(p,f),l=len(o);
@@ -1987,6 +2025,7 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
   P.forEach((p,i)=>{if(p.fly){const k=floor((t-p.fly.t0)*60);if(k<p.fly.path.length){hopper(i,M(facing(p.fly.path[max(0,k)],[sin(k*.2),0,cos(k*.2)],cu),RX(k*.16),S(R)),true);return}p.fly=null}
     if(i!=cur&&!p.cup&&!['title','result'].includes(state)&&len(sub(p.pos,fresh()))>.5){const n=underfoot(p.pos);hopper(i,M(frame(p.pos,heading(p.pos,n),n),S(R)))}});
   if(inTrick()&&state=='aim')trail.forEach((p,i)=>put(gLow,M(T(...p),S(.1*(1+zoom*2.2*mzS)+(i==trail.length-1?.2:0))),[1,.45,.72,1],.9)); // where the last try went
+  if(following()&&focus&&follow.u<1)put(gLow,M(T(...focus),S(.34+sin(t*20)*.05)),[1,1,1,1],1);
   if(ahead&&(state=='fly'||state=='ride'||aimPow())){const half=set_.guide=='half',q=half?ahead.o.slice(0,ahead.o.length*.45|0):ahead.o,big=1+zoom*2.2*mzS,fl=state=='fly'||state=='ride',gapN=zoom>.5?14:7,col=hex(LAND[ahead.kind][1]);
     for(let i=fl?10:4,k=0;i<q.length;i+=gapN,k++){const hot=ahead.boost&&i>=ahead.boost,m=M(T(...q[i]),S((fl?.1:.17)*big*(hot?1.35:1)));put(gLow,m,k%2?one:hot?[1,.3,.62,1]:[1,.82,.24,1],1);if(!W3&&!fl)ghost.push([gGhost,m,[1,1,1,.34],1,0])}
     if(!W3&&!half&&!fl)ghost.push([gGhost,M(T(...ahead.p),S(.42*big)),[...col,.6],1,0]);
@@ -2047,7 +2086,7 @@ const clearView=p=>{if(!W3)return true;for(let i=1;i<10;i++)if(near(lerp(eye,p,i
 const put2=(e,p)=>{const x=p[0].toFixed(1),y=p[1].toFixed(1);if(e.getAttribute('cx')!=x)e.setAttribute('cx',x);if(e.getAttribute('cy')!=y)e.setAttribute('cy',y)};
 function marker(){
   {const box=$('#floats');while(box.children.length<floats.length)box.append(document.createElement('span'));for(let i=0;i<box.children.length;i++){const e=box.children[i],f=floats[i],q=f&&project(add(f.p,cu,1.1)),h=!f||!q.on;if(e.hidden!=h)e.hidden=h;if(h)continue;if(e.textContent!=f.s){e.textContent=f.s;e.className=f.bad?'bad':''}e.style.opacity=min(1,f.l*2.6).toFixed(2);e.style.transform=`translate(${(q.X+f.dx).toFixed(1)}px,${(q.Y-14-(1.15-f.l)*48).toFixed(1)}px) translate(-50%,-50%)`}}
-  placeTags();drawOthers();drawCoach();
+  placeTags();drawOthers();drawCoach();if(follow&&!$('#scrub').hidden)$('#scrub i').style.bottom=(follow.u*100).toFixed(1)+'%';
   {const sw=state=='ride'&&ride?.k=='swim',a=$('#air');if(a.hidden==sw)a.hidden=!sw;if(sw)a.firstElementChild.style.width=clamp(ride.s/8,0,1)*100+'%'}
   const live=LIVE.includes(state),full=set_.hud=='full',shot=ahead&&((state=='fly'||state=='ride')&&ahead.o.length>14||aimPow()>0),show=shot&&set_.guide=='full',way=$('#way');
   const hide=!live&&state!='intro';if(way.hidden!=hide)way.hidden=hide;
@@ -2105,7 +2144,7 @@ const boot=d=>{load(LEVELS[d?.lv]?d.lv:0);opts();if(d?.P?.length){({P,cur,count}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 fromLink();
 requestAnimationFrame(frame1);
-if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,chaseAt,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},begin,setShot(y,p,l,c){yaw=y;setLoft(l);setCurve(c);setPower(p);showShot();ui()},get PL(){return PL},step,get hb(){return hb},
+if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,chaseAt,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},begin,get stepsOpen(){return stepsOpen},get follow(){return follow&&{u:follow.u,on:following(),focus,kind:ahead?.kind,p:ahead?.p}},beat,hitAt,sweet,get swingT(){return swing},setShot(y,p,l,c){yaw=y;setLoft(l);setCurve(c);setPower(p);showShot();ui()},get PL(){return PL},step,get hb(){return hb},
   plan(y,p,l,c=0){return predict(pos,kick(bdir,nup,y,p,l,charge()),0,.35,{...shape(),roll:isRoll(l),cv:isRoll(l)?0:c})},strike,startSwing,get swing(){return{on:swingOn,s:swing,fill:hitAt(swing)}},get loft(){return loft},get s(){return{state,pos:[...pos],vel:[...vel],P,cur,taken:taken.size,dew:DEW.length,chain,used:[...used],hp:HP,lie,gust,lv,tour,jets:P[cur]?.jets,grips:P[cur]?.grips,grip:hb.grip,hops:hb.hops,ride:ride?.k,rideT:ride?.T,shotPts,feats:FE.map(f=>f.t),gap:gNow.gap}},
   put(p){P[cur].pos=p;begin()},cam(e,l,u){eye=e;at=l;cu=u;zoom=0},FE:()=>FE,poke(q){pos=[...q];vel=[0,0,0];cool=0},taxi(f){return taxiS(f,t)[0]},useGrip,useJet,get rideObj(){return ride},set lite(v){lite=v},get verts(){return chunks.reduce((a,m)=>a+m.k/3,0)},R};
 }
