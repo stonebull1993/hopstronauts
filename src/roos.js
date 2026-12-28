@@ -28,8 +28,8 @@ Mesh.prototype.sculpt=function(parts,cell=.085){
     if(s!=g[at(i,j,k+1)]<0)quad(id[at(i-1,j-1,k)],id[at(i,j-1,k)],id[at(i,j,k)],id[at(i-1,j,k)],s)}
   return this};
 // who you can play: name, shape, and the face they pull when nothing is happening
-// the dogs carry the first names of people, and one dog, who really went to space
-const CAST=[['Sally','corgi','happy','Cheerful'],['Belka','dalmatian','thrill','Excitable'],['Deke','frenchie','mad','Grumpy'],['Yuri','husky','smirk','Dramatic'],['Gordo','beagle','sleepy','Sleepy'],['Mae','poodle','smirk','Fancy'],
+// the dogs are in two crews, the Cosmutts and the Wagstronauts, and carry the first names of people, and one dog, who really went to space
+const CAST=[['Sally','corgi','happy','Cheerful','Cosmutt'],['Belka','dalmatian','thrill','Excitable','Cosmutt'],['Deke','frenchie','mad','Grumpy','Wagstronaut'],['Yuri','husky','smirk','Dramatic','Wagstronaut'],['Gordo','beagle','sleepy','Sleepy','Cosmutt'],['Mae','poodle','smirk','Fancy','Wagstronaut'],
   ['Pocket','classic','calm','Kind'],['Bean','bean','happy','Bubbly'],['Zip','zip','focus','Serious'],['Flop','flop','sad','Shy'],['Rally','racer','smirk','Cocky']],ROOS=CAST.map(c=>c[0]),KIND=CAST.map(c=>c[1]);
 const PAL={corgi:{fur:'#e08a3c',cream:'#fff6e6',ear:'#ff9fb0',suit:'#12a89f',trim:'#fff6e6',boot:'#3b2f86',dark:'#b8641f'},
  dalmatian:{fur:'#f4f1ea',cream:'#ffffff',ear:'#2a2438',suit:'#ffc933',trim:'#3b2f86',boot:'#3b2f86',dark:'#2a2438'},

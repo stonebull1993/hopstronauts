@@ -1,12 +1,11 @@
 /* ---------- drawing ---------- */
 let W=0,Hh=0,PVm=I(),glass=[],ghost=[],LS=I(),tickN=0,stat={draws:0,tris:0};
 const ez=(a,b,k,dt)=>lerp(a,b,1-exp(-k*dt)),LIVE=['aim','fly','dish','ride','settle','lost'];
-// The frog must stay in view. sight: how much of the line from the frog to a camera spot is clear of scenery and of the ground, 1 = all of it
-function sight(a,b){const d=sub(b,a),L=len(d)||1,n=d.map(v=>v/L);let t=L,g=L;
-  for(const c of CAM){const m=sub(c.p,a),k=dot(m,m),r=c.r+.4;if(k<r*r||k>(L+r)*(L+r))continue;const q=dot(m,n),s=k-q*q;if(q>0&&s<r*r)t=min(t,q-sqrt(r*r-s))}
-  for(let i=1;i<=8;i++){const h=near(lerp(a,b,i/8)).gap;if(h<(i==8?1.5:.3)){g=L*(i-1)/8;break}}
-  return[max(0,t)/L,g/L]}
-const rate=([t,g])=>g<1?g*.9:1+t; // open ground matters most. Scenery can be seen through if it must be; a hill cannot
+// The dog must stay in view. sight: how much of the line from the dog to a camera spot is clear of the ground, 1 = all of it. Scenery does not count: it leaves the picture
+function sight(a,b){
+  for(let i=1;i<=8;i++){const h=near(lerp(a,b,i/8)).gap;if(h<(i==8?1.5:.3))return(i-1)/8}
+  return 1}
+const rate=g=>g<1?g:2;
 // when the usual spot is blocked, try higher, then closer, then (unless aiming) round to the side. [distance, extra height, turn]
 const SPOTS=[[1,0,0],[1,2.4,0],[.85,4,0],[.7,5.4,0],[.55,6.4,0],[1,9,0],[.45,9,0],[.95,1.5,.6],[.95,1.5,-.6],[.9,3.5,1.1],[.9,3.5,-1.1]];
 let camOpt=0,clearT=0;
@@ -40,12 +39,16 @@ function camera(dt){
   if(len(sub(eye,e))>(state=='title'?14:55)&&zoom<.05){eye=e;at=l;cu=u} // a long way off: cut straight there instead of flying through the planet
   eye=ez(eye,e,k,dt);at=ez(at,l,k*1.3,dt);cu=nrm(add(ez(cu,u,state=='intro'?20:3.2,dt),[.0007,0,.0003]));
   if(zoom<.1){const g=near(eye),gp=C.blocks&&W3?g.gap+land(g.x,g.z)-street(g.x,g.z):g.gap;if(gp<1.3)eye=add(eye,g.n,1.3-gp)} // never under the ground, not even on the way
-  const pt=innerWidth<innerHeight;lift1=mix(lift1,zoom>.3?0:state=='aim'?(pt?.24:.1):LIVE.includes(state)?.06:0,1-exp(-5*dt))}
+  const pt=innerWidth<innerHeight;lift1=mix(lift1,zoom>.3?0:state=='aim'?(pt?.3:.1):LIVE.includes(state)?.06:0,1-exp(-5*dt))}
 let lift1=0; // slides the whole picture up a little, so the frog clears the controls
 const frogAt=()=>state=='sink'||state=='result'&&P[cur]?.cup?add(HP,HN,1.6):state=='title'?add(SP,SN,1.2):add(pos,cu,.3);
-// is anything in front of the frog, or pressed against the lens?
-function inTheWay(items,f){const d=sub(f,eye),L=len(d)||1,n=d.map(v=>v/L),hit=(p,r)=>{const m=sub(p,eye),q=dot(m,n),k=dot(m,m);return k<(r+3.4)**2||q>0&&q<L-1&&k-q*q<(r+1.9*q/L)**2};
-  if(CAM.some(c=>hit(c.p,c.r)))return true;if(C.blocks&&W3&&(sight(f,eye)[1]<1||roofAt(...coords(eye))>len(add(eye,[0,C.R,0]))-C.R))return true;for(const i of items)if(i[5]&&hit([i[1][12],i[1][13],i[1][14]],1.3))return true;return false}
+// a clear view, for moving things: 1 = draw it, 0 = it stands between the lens and the dog, or against the lens. Same rule as CLEAR in render.js.
+// What the dog is standing on, or being shaken by, stays
+function outOfView(g,m,f,d,L){const k=hypot(m[0],m[1],m[2]),r=g.r*.8*max(k,hypot(m[4],m[5],m[6])),c=g.c,p=[0,1,2].map(e=>m[e]*c[0]+m[4+e]*c[1]+m[8+e]*c[2]+m[12+e]),v=sub(p,eye),a=dot(v,d),o=sub(p,f),l=len(o);
+  if(l<r+.6&&dot(o,cu)<.2||ride?.k=='foe'&&l<5)return 1;
+  return max(sst(r+.35,r+1.5,len(add(v,d,-clamp(a,0,L)))),sst(L+.35*r,L+r,a))}
+// a building in the way goes too, unless the dog is on its roof
+function boxed(b,f){const[X,Z]=coords(f);if(X>b[0]&&X<b[1]&&Z>b[2]&&Z<b[3])return false;for(let i=0;i<14;i++){const p=lerp(eye,f,i/14),[x,z]=coords(p);if(x>b[0]-.5&&x<b[1]+.5&&z>b[2]-.5&&z<b[3]+.5&&hypot(p[0],p[1]+C.R,p[2])-C.R<b[4]+.4)return true}return false}
 const tanHalf=()=>Math.tan((innerWidth<innerHeight?1.15:.9)/2);
 // half the height, in metres, that the map view shows
 function mapSize(f=mz){const pt=innerWidth<innerHeight,m=C.map;return max(m.w/(innerWidth/innerHeight),m.l)*(pt?1.27:1.32)*f}
@@ -59,7 +62,7 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
   jellyAt.forEach((j,i)=>{const w=wob('j'+i)*(1+sin(t*2.2+i)*.03);item(gJelly,M(frame(j.p,[0,0,-1],j.n),S(j.r/sqrt(w),j.r*w,j.r/sqrt(w))),one,.12,.9)});
   DISH.forEach((c,i)=>{const on=state=='dish'&&dz.i==i,n=W3?near(c).n:[0,1,0],d=on?flingDir():turn(nrm(sub(HP,c)),n,sin(t*.9+i)*.5);item(gDish,M(facing(c,d,n),S(wob('d'+i))),one,.08,.6);
     if(on)for(let k=1;k<9;k++)put(gLow,M(T(...add(c,d,k*1.3+(t*3%1.3))),S(.2-.013*k)),[.3,.95,1,1],1)});
-  RING.forEach((c,i)=>item(gRing,M(facing(c.p,sub(c.to,c.p)),RZ(t*.8),S(wob('r'+i))),one,.2,.6));
+  RING.forEach((c,i)=>item(gRing,M(facing(c.p,sub(c.to,c.p)),RZ(t*.8),S(wob('r'+i)*hoopR()/2.1)),one,.2,.6));
   if(C.hole){put(gSph,M(T(...C.hole),S(1.25)),[.06,.02,.14,1]);put(gSwirl,M(T(...C.hole),RX(.5),RZ(.3),RY(t*1.6)),one,.5)}
   for(const s of LIFT){item(gVent,frame(s.p,SF,s.n));for(let i=0;i<22;i++){const u=(t*.8+i/22)%1,a=i*2.4+t,r=.3+u*1.5,f=frame(s.p,SF,s.n);put(gLow,M(f,T(cos(a)*r,.8+s.h*u,sin(a)*r),S(.22+.3*u)),[.85,.97,1,1],.55)}}
   if(!W3)PL.forEach((q,i)=>{if(q.push)for(let k=0;k<12;k++){const z=1-2*(k+.5)/12,a=k*2.4,s=sqrt(1-z*z),u=(t*.7+k*.37)%1;put(gLow,M(T(...add(q.c,[cos(a)*s,z,sin(a)*s],q.r*wob('p'+i)+.3+u*2.6)),S(.2*(1-u))),[1,.35,.6,1],.9)}
@@ -81,6 +84,7 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
   else if(!C.pines)for(let i=0;i<3;i++){const a=t*.12+i*.5,p=add(surfAt(sin(a+i)*24,-10+cos(a)*40),[0,1,0],15+i*2),f=sin(t*7+i)*.45;for(const s of[-1,1])put(gLeg,M(T(...p),RY(-a),RZ(s>0?f:PI-f),S(1.1,.5,1)))} // birds
   P.forEach((p,i)=>{if(p.fly){const k=floor((t-p.fly.t0)*60);if(k<p.fly.path.length){hopper(i,M(facing(p.fly.path[max(0,k)],[sin(k*.2),0,cos(k*.2)],cu),RX(k*.16),S(R)),true);return}p.fly=null}
     if(i!=cur&&!p.cup&&!['title','result'].includes(state)&&len(sub(p.pos,fresh()))>.5){const n=underfoot(p.pos);hopper(i,M(frame(p.pos,heading(p.pos,n),n),S(R)))}});
+  if(inTrick()&&state=='aim')trail.forEach((p,i)=>put(gLow,M(T(...p),S(.1*(1+zoom*2.2*mzS)+(i==trail.length-1?.2:0))),[1,.45,.72,1],.9)); // where the last try went
   if(ahead&&(state=='fly'||state=='ride'||aimPow())){const half=set_.guide=='half',q=half?ahead.o.slice(0,ahead.o.length*.45|0):ahead.o,big=1+zoom*2.2*mzS,fl=state=='fly'||state=='ride',gapN=zoom>.5?14:7,col=hex(LAND[ahead.kind][1]);
     for(let i=fl?10:4,k=0;i<q.length;i+=gapN,k++){const hot=ahead.boost&&i>=ahead.boost,m=M(T(...q[i]),S((fl?.1:.17)*big*(hot?1.35:1)));put(gLow,m,k%2?one:hot?[1,.3,.62,1]:[1,.82,.24,1],1);if(!W3&&!fl)ghost.push([gGhost,m,[1,1,1,.34],1,0])}
     if(!W3&&!half&&!fl)ghost.push([gGhost,M(T(...ahead.p),S(.42*big)),[...col,.6],1,0]);
@@ -93,7 +97,7 @@ function list(){ // [mesh, matrix, tint, glow, gloss]
     put(gPad,frame(add(pos,n,-R+.05),f,n),one,0,-1);hopper(c,M(m,T(pow?sin(t*50)*.03*pow:0,0,0),S(R/sqrt(q),R*q,R/sqrt(q))),false,0,pow||swingOn?'focus':null)}
   else if(state=='sink'||state=='result'&&P[cur]?.cup){const b=state=='sink'?abs(sin(stateT*5))*exp(-stateT*.6)*1.2:calm?0:abs(sin(t*3))*.3;hopper(c,M(frame(add(HP,HN,R+.15+b),sub(eye,HP),HN),S(R*1.3)),false,0,'happy')}
   else if(state=='settle'||state=='result'){const n=underfoot(pos);hopper(c,M(frame(pos,heading(pos,n),n),S(R*(state=='result'?1:min(1,.5+stateT*2)))),false,0,state=='result'?'sad':easy)}
-  else if(state=='fly'){const q=1-squash*.25,low=gNow.gap<R+.25;const up=hb.hops!=null&&!hb.roll,n=gNow.n||cu;hopper(c,up?M(frame(pos,cdir,n),RX(clamp(-dot(vel,n)*.05,-.3,.3)),S(R/sqrt(q),R*q,R/sqrt(q))):M(facing(pos,len(vel)>.3&&!burn?vel:cdir,cu),RX(burn?0:-spin),S(R/sqrt(q),R*q,R/sqrt(q))),!up&&!low,puff,burn?'focus':'thrill');
+  else if(state=='fly'){if(hb.gl&&hb.hops==null&&!burn){const n=gNow.n||cu,f=flat(cdir,n);put(gFris,M(frame(add(pos,n,-.95),f,n),RY(t*14),S(1.05)),one,.25,.6)}const q=1-squash*.25,low=gNow.gap<R+.25;const up=hb.hops!=null&&!hb.roll,n=gNow.n||cu;hopper(c,up?M(frame(pos,cdir,n),RX(clamp(-dot(vel,n)*.05,-.3,.3)),S(R/sqrt(q),R*q,R/sqrt(q))):M(facing(pos,len(vel)>.3&&!burn?vel:cdir,cu),RX(burn?0:-spin),S(R/sqrt(q),R*q,R/sqrt(q))),!up&&!low,puff,burn?'focus':'thrill');
     if(hb.grip)for(let i=0;i<8;i++){const a=i/8*2*PI+t*4;put(gLow,M(T(...add(add(pos,n,-.55),turn(flat(cdir,n),n,a),.62)),S(.11)),[.12,.88,.82,1],1)}}
   else if(state=='ride'){const k=ride.k,n=near(pos).n,spinny=k=='posts'?t*14:0,f=k=='disc'?nrm(discVel()):ride.look;if(k=='swim')hopper(c,M(frame(add(pos,n,.1+sin(t*5)*.05),f,n),RZ(-(ride.tilt||0)*.35+sin(t*9)*.1),RX(-1.2+sin(t*9)*.07),S(R)),true,0,'happy');else hopper(c,M(k=='tube'?facing(pos,f,cu):frame(pos,f,W3||near(pos).gap<5?n:cu),RZ(k=='bloom'?-(ride.tilt||0)*.4:0),RX(spinny),S(R*(k=='tube'?.85:1))),k=='tube'||k=='bloom',0,k=='foe'?'mad':'thrill')}
   else if(state=='dish')hopper(c,M(facing(add(pos,cu,.35),flingDir(),cu),S(R)),false,0,'focus');
@@ -107,7 +111,8 @@ function skyFor(q){const s=C.sky,u=W3?nrm([eye[0],eye[1]+C.R,eye[2]]):[0,1,0];gl
 let scale=min(devicePixelRatio||1,2),slowN=0,slowT=0,lite=false; // lite: a struggling phone drops the extras, never the items
 function draw(){
   const w=floor(innerWidth*scale),h=floor(innerHeight*scale);if(w!=W||h!=Hh){cv.width=W=w;cv.height=Hh=h;fit()}
-  if(!w||!h)return;stat.draws=stat.tris=0;const items=list(),asp=w/h,fov=asp<1?1.15:.9,V=look(eye,at,cu),PR=persp(fov,asp,.2,460),PV=PVm=(PR[9]=-lift1,mul(PR,V)),frog=frogAt(),way=zoom<.3&&inTheWay(items,frog);
+  if(!w||!h)return;stat.draws=stat.tris=0;let items=list();const asp=w/h,fov=asp<1?1.15:.9,V=look(eye,at,cu),PR=persp(fov,asp,.2,460),PV=PVm=(PR[9]=-lift1,mul(PR,V)),frog=frogAt(),open=zoom<.3&&!['intro','sink','title'].includes(state);
+  if(open){const d=sub(frog,eye),L=len(d)||1,n=d.map(v=>v/L),keep=q=>{const k=outOfView(q[0],q[1],frog,n,L);if(k<.03)return false;if(k<1)q[1]=q[1].map((v,i)=>i<12?v*k:v);return true};items=items.filter(q=>!q[5]&&q[0]!=gBolt||keep(q));glass=glass.filter(q=>q[0]!=gBub||len(sub(q[1].slice(12,15),frog))<1.8||keep(q))}
   const[solid,n1]=batch(items,0),[clear,n2]=batch(glass,n1),[faint,n3]=batch(ghost,n2);
   gl.bindBuffer(gl.ARRAY_BUFFER,IB);gl.bufferData(gl.ARRAY_BUFFER,iData.subarray(0,n3*IS),gl.DYNAMIC_DRAW);
   for(const[m,o]of[...solid,...clear,...faint]){gl.bindVertexArray(m.a);const b=o*IS*4,z=IS*4;for(let i=0;i<4;i++)gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,z,b+i*16);gl.vertexAttribPointer(7,4,gl.FLOAT,false,z,b+64);gl.vertexAttribPointer(8,2,gl.FLOAT,false,z,b+80)}
@@ -117,17 +122,16 @@ function draw(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep.p);gl.uniformMatrix4fv(dep.u.VP,false,LS);still();
     for(const m of chunks)if(!m.dim&&!m.glow&&seen(LS,m.c,m.r))drawChunk(m);for(const b of solid)if(b[3])drawBatch(b)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const s=C.sky,fz=mix(1,3,zoom),use=p=>{gl.useProgram(p.p);const q=p.u;gl.uniformMatrix4fv(q.VP,false,PV);gl.uniformMatrix4fv(q.L,false,LS);skyFor(q);gl.uniform3fv(q.a0,s.a0);gl.uniform3fv(q.a1,s.a1);gl.uniform3f(q.fog,s.fog[0]*fz,s.fog[1]*fz,s.fog[2]);gl.uniform1i(q.sm,0);gl.uniform1i(q.nz,1);gl.uniform1f(q.det,0);if(q.cut)gl.uniform4f(q.cut,...frog,1.9);return q};
+  const s=C.sky,fz=mix(1,3,zoom),use=p=>{gl.useProgram(p.p);const q=p.u;gl.uniformMatrix4fv(q.VP,false,PV);gl.uniformMatrix4fv(q.L,false,LS);skyFor(q);gl.uniform3fv(q.a0,s.a0);gl.uniform3fv(q.a1,s.a1);gl.uniform3f(q.fog,s.fog[0]*fz,s.fog[1]*fz,s.fog[2]);gl.uniform1i(q.sm,0);gl.uniform1i(q.nz,1);gl.uniform1f(q.det,0);gl.uniform4f(q.cut,...frog,open?1:0);return q};
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,nzT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smT);
   const ground=(q,list)=>{for(const m of list){still(undefined,m.glow);gl.uniform1f(q.det,lite?0:m.det||0);drawChunk(m)}gl.uniform1f(q.det,0)};
   const vis=chunks.filter(m=>seen(PV,m.c,m.r)).map(m=>[len(sub(m.c,eye))-m.r,m]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); // nearest first, skip what is off screen
-  const mid=lerp(eye,frog,.5),half=len(sub(frog,eye))/2,close=m=>way&&len(sub(m.c,mid))<m.r+half+4,q=use(way?mainCut:main);for(const b of solid)drawBatch(b);
-  if(way){ground(q,vis.filter(close));ground(use(main),vis.filter(m=>!close(m)))}else ground(q,vis);
-  const rm=way?rimCut:rim;gl.useProgram(rm.p);gl.uniformMatrix4fv(rm.u.VP,false,PV);gl.uniform3fv(rm.u.eye,eye);if(way)gl.uniform4f(rm.u.cut,...frog,1.9);for(const[k,th,c]of lite?[[.0032,.1,ROLE.ink]]:[[.0021,.07,ROLE.white],[.0038,.125,ROLE.ink]]){gl.uniform2f(rm.u.th,k*(1-zoom*.5),th);gl.uniform3fv(rm.u.col,hex(c));for(const b of solid)if(b[4])drawBatch(b)}
+  const q=use(main);for(const b of solid)drawBatch(b);ground(q,open?vis.filter(m=>!m.box||!boxed(m.box,frog)):vis);
+  gl.useProgram(rim.p);gl.uniformMatrix4fv(rim.u.VP,false,PV);gl.uniform3fv(rim.u.eye,eye);for(const[k,th,c]of lite?[[.0032,.1,ROLE.ink]]:[[.0021,.07,ROLE.white],[.0038,.125,ROLE.ink]]){gl.uniform2f(rim.u.th,k*(1-zoom*.5),th);gl.uniform3fv(rim.u.col,hex(c));for(const b of solid)if(b[4])drawBatch(b)}
   // sky last, so it only fills the gaps
   const F=Math.tan(fov/2),r=[V[0],V[4],V[8]],u=[V[1],V[5],V[9]],z=[-V[2],-V[6],-V[10]];
   gl.useProgram(bg.p);gl.depthMask(false);gl.uniformMatrix4fv(bg.u.VP,false,[...r.map(v=>v*F*asp),0,...u.map(v=>v*F),0,...z.map((v,i)=>v-u[i]*F*lift1),0,...eye,1]);skyFor(bg.u);gl.bindVertexArray(gQuad.a);gl.drawElements(gl.TRIANGLES,3,gl.UNSIGNED_INT,0);stat.draws++;
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);use(way?mainCut:main);for(const m of waters)if(seen(PV,m.c,m.r)){still(m.tint||[1,1,1,.88],m.glow,1.3);drawChunk(m)}for(const b of clear)drawBatch(b);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);use(main);for(const m of waters)if(seen(PV,m.c,m.r)){still(m.tint||[1,1,1,.88],m.glow,1.3);drawChunk(m)}for(const b of clear)drawBatch(b);
   if(faint.length){gl.depthFunc(gl.GREATER);for(const b of faint)drawBatch(b);gl.depthFunc(gl.LEQUAL)} // the part of the path that is behind a planet shows through it, faintly
   gl.depthMask(true);gl.disable(gl.BLEND)}
 /* ---------- labels, compass and small map ---------- */
@@ -152,6 +156,7 @@ function marker(){
   chip('#mark',add(HP,HN,3),'Hatch',live&&full&&!overlap&&clearView(add(HP,HN,3)));chip('#you',pos,remote?who(cur):'You',live&&zoom>.35,24,P[cur]&&TEAM[cur].b);
   chip('#land',show&&ahead.p,show?ahead.label||LAND[ahead.kind][0]:'',show,-34,show?LAND[ahead.kind][1]:'');
   if(swingOn){$('#power i').style.width=hitAt(swing)*100+'%';txt('#tip','Tap when the bar is full')}
+  else if(state=='aim'&&built())txt('#hop',show?`Hop ${Math.round(len(sub(ahead.p,pos)))} m`:'Hop');
   else if(state=='aim'&&pow&&!remote)txt('#tip',show?`Let go to set: ${Math.round(len(sub(ahead.p,pos)))} m`:'Let go to set');
   if(remote&&!looking&&(state=='aim'||state=='dish'))txt('#tip',ON.tip());
   if(!$('#mini').hidden){put2($('#mMe'),flatXZ(pos));const m=$('#mTo');m.setAttribute('visibility',show?'visible':'hidden');if(show)put2(m,flatXZ(ahead.p))}
@@ -160,8 +165,8 @@ function marker(){
 let TAG=[];const ROLEOF={rings:'score',chimes:'score',posts:'bounce',swim:'score',foe:'danger'};
 function tags(){const box=$('#tags');box.innerHTML='';TAG=[];const one=(n,p,role)=>{const e=document.createElement('span');e.textContent=n;e.style.background={move:ROLE.move,bounce:'#ff86b6',score:'#5cece6',danger:'#ff8a78',pick:'#ffffff'}[role];e.hidden=true;box.append(e);TAG.push({e,p})};
   for(const f of FE)if(!(f.t=='belt'&&f.fed))one(f.foe?FOE[f.foe]:f.t=='belt'?'Belt line':f.t=='swim'&&!W3?'Water planet':NAME[f.t],f.t=='tube'?f.way[0].pts[0]:f.pa.pt(0,(f.len||0)*(f.t=='belt'?.4:.5)+(f.w0||0),1.5),ROLEOF[f.t]||'move');
-  jellyAt.forEach(j=>one('Spring pad',add(j.p,j.n,j.r),'bounce'));DISH.forEach(p=>one('Dish',p,'move'));LIFT.forEach(s=>one('Geyser',add(s.p,s.n,1.5),'move'));RING.forEach(c=>one('Guide hoop',c.p,'move'));GEAR.forEach(q=>one(GNAME[q.t],q.p,q.t=='gong'?'score':q.t=='mill'?'bounce':'move'));if(C.sling)C.sling.forEach(i=>one('Slingshot planet',PL[i].c,'move'));ITEMS.forEach((q,i)=>{one(ITEMN[q.t],q.p,'pick');TAG.at(-1).i=PICK+i})}
-function placeTags(){const on=looking&&mzS<.66&&zoom>.8,box=$('#tags');if(box.hidden==on)box.hidden=!on;if(!on)return;for(const g of TAG){const q=project(g.p),h=!q.on||taken.has(g.i);if(g.e.hidden!=h)g.e.hidden=h;if(!h)g.e.style.transform=`translate(${q.X.toFixed(0)}px,${(q.Y-20).toFixed(0)}px) translate(-50%,-50%)`}}
+  jellyAt.forEach(j=>one('Squeaky toy',add(j.p,j.n,j.r),'bounce'));DISH.forEach(p=>one('Dish',p,'move'));LIFT.forEach(s=>one('Geyser',add(s.p,s.n,1.5),'move'));RING.forEach(c=>one('Guide hoop',c.p,'move'));GEAR.forEach((q,i)=>{const run=['squirrel','mail','box'].includes(q.t);one(GNAME[q.t],q.p,q.t=='gong'||run?'score':q.t=='mill'?'bounce':'move');if(run){TAG.at(-1).i=CHASE+i;TAG.at(-1).q=q}});if(C.sling)C.sling.forEach(i=>one('Slingshot planet',PL[i].c,'move'));ITEMS.forEach((q,i)=>{one(ITEMN[q.t],q.p,'pick');TAG.at(-1).i=PICK+i})}
+function placeTags(){const on=looking&&mzS<.66&&zoom>.8,box=$('#tags');if(box.hidden==on)box.hidden=!on;if(!on)return;for(const g of TAG){const q=project(g.q?chaseAt(g.q,t).p:g.p),h=!q.on||taken.has(g.i);if(g.e.hidden!=h)g.e.hidden=h;if(!h)g.e.style.transform=`translate(${q.X.toFixed(0)}px,${(q.Y-20).toFixed(0)}px) translate(-50%,-50%)`}}
 let acc=0,key='';
 function tick(dt){
   if(paused&&!ON)return;if(state=='fly'&&!remote&&ahead?.kind=='hatch'&&len(sub(HP,pos))<13&&!calm)dt*=.45; // slow down for the big finish
@@ -198,7 +203,7 @@ const boot=d=>{load(LEVELS[d?.lv]?d.lv:0);opts();if(d?.P?.length){({P,cur,count}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 fromLink();
 requestAnimationFrame(frame1);
-if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},
+if(location.hash=='#test')window.__t={get hard(){return[...new Set([...HARD.values()].flat())]},get vel(){return vel},fire(p,v){pos=[...p];vel=[...v];cool=9;gNow=near(pos)},get music(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get snd(){return{ac:ac?.state||null,sess:navigator.audioSession?.type,set:set_.sound,music:set_.music}},get items(){return ITEMS},get foes(){return FE.filter(f=>f.foe)},get burn(){return burn&&{...burn}},get crew(){return crew},get gear(){return GEAR},toggle,get arm(){return arm},charge,get breath(){return breath},get hist(){return hist},get mode(){return mode},get legs(){return legs},get floats(){return floats.map(f=>f.s)},startJet,dress,chaseAt,stopJet(){},stick(){},land,inPond,coords,kindAt,get C(){return C},get JP(){return jellyAt},get zz(){return mus&&{name:mus.name,n:mus.n,gain:mus.out.gain.value}},get room(){return ON},get remote(){return remote},get dews(){return[...taken]},get camNow(){return{eye:[...eye],opt:camOpt,sight:sight(add(pos,near(pos).n,.7),eye),frog:project(add(pos,cu,.3)),gap:near(eye).gap}},get t(){return t},set manual(v){manual=v},tick,draw(){draw();marker()},start,set,launch,tapAir,load,predict,kick,spot,near,heading,surfAt,LEVELS,stat,pause,set_,ui,get ahead(){return ahead},zoom(v){setLook(v>.5)},get zoomNow(){return zt},get view(){return{looking,mz,pan:[...pan],yaw,pow,zoom}},aim(y,p,l,c=0){yaw=y;pow=p;setLoft(l);setCurve(c);ui()},get curve(){return curve},get coach(){return coach},teach,get side(){return mapSide},begin,setShot(y,p,l,c){yaw=y;setLoft(l);setCurve(c);setPower(p);showShot();ui()},get PL(){return PL},step,get hb(){return hb},
   plan(y,p,l,c=0){return predict(pos,kick(bdir,nup,y,p,l,charge()),0,.35,{...shape(),roll:isRoll(l),cv:isRoll(l)?0:c})},strike,startSwing,get swing(){return{on:swingOn,s:swing,fill:hitAt(swing)}},get loft(){return loft},get s(){return{state,pos:[...pos],vel:[...vel],P,cur,taken:taken.size,dew:DEW.length,chain,used:[...used],hp:HP,lie,gust,lv,tour,jets:P[cur]?.jets,grips:P[cur]?.grips,grip:hb.grip,hops:hb.hops,ride:ride?.k,rideT:ride?.T,shotPts,feats:FE.map(f=>f.t),gap:gNow.gap}},
   put(p){P[cur].pos=p;begin()},cam(e,l,u){eye=e;at=l;cu=u;zoom=0},FE:()=>FE,poke(q){pos=[...q];vel=[0,0,0];cool=0},taxi(f){return taxiS(f,t)[0]},useGrip,useJet,get rideObj(){return ride},set lite(v){lite=v},get verts(){return chunks.reduce((a,m)=>a+m.k/3,0)},R};
 }

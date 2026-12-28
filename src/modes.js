@@ -7,11 +7,13 @@ const matchText=(m,l,n)=>`${MODES[m][1]}${l>1?` Four levels, one running total${
 function drawPicks(box,m,l,on=true){$(box).innerHTML=Object.keys(MODES).map(k=>`<button data-m="${k}" aria-pressed="${k==m}">${MODES[k][0]}</button>`).join('')+[1,4].map(k=>`<button data-l="${k}" aria-pressed="${k==l}">${k>1?'Best of 4':'1 level'}</button>`).join('');for(const b of $(box).children)b.disabled=!on}
 $('#picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)set_.mode=b.dataset.m;else set_.legs=+b.dataset.l;opts();ui()};
 // everyone's points, right under the main card
-let boardS='';function drawBoard(){const el=$('#board');if(P.length<2){if(!el.hidden)el.hidden=true;return}
+let boardS='';function drawBoard(){const el=$('#board');if(inTrick()){const s=C.steps.map(([id,n])=>`<div class="${used.has(id)?'did':''}"><u>${used.has(id)?'✓':''}</u><b>${n}</b></div>`).join('')+`<div><u></u><b>Hatch</b></div>${tries>3?`<p>${C.tip}</p>`:''}`;el.hidden=looking;if(s!=boardS){boardS=s;el.innerHTML=s}return}
+  if(P.length<2){if(!el.hidden)el.hidden=true;return}
   const o=standing(),top=total(o[0]),s=(legs>1?`<small>Level ${min(tourN+1,legs)} of ${legs}</small>`:'')+o.map(i=>`<div class="${i==cur?'on':''}"><i style="background:${TEAM[i].a}"></i><b>${esc(who(i))}</b>${P[i].cup?'<u>In</u>':''}<span class="${top&&total(i)==top?'lead':''}">${total(i)}</span></div>`).join('');
   el.hidden=false;if(s!=boardS){boardS=s;el.innerHTML=s}}
 function scoreTable(){
-  if(!P.length||state=='title')return`<p>Your best scores</p><table><tr><th></th><th>Classic</th><th>Points</th></tr>${LEVELS.map(l=>`<tr><td>${l.name}<small>Par ${l.par}</small></td><td>${best[l.id]||'-'}</td><td>${best['points.'+l.id]||'-'}</td></tr>`).join('')}</table>`;
+  if(!P.length||state=='title')return`<p>Your best scores</p><table><tr><th></th><th>Classic</th><th>Points</th></tr>${LEVELS.slice(0,COURSES).map(l=>`<tr><td>${l.name}<small>Par ${l.par}</small></td><td>${best[l.id]||'-'}</td><td>${best['points.'+l.id]||'-'}</td></tr>`).join('')}</table>`;
+  if(inTrick())return`<p><b>${C.name}</b>, try ${tries}. ${C.how}</p><p>${C.tip}</p>`;
   const done=hist.length,cols=legs>1?Array.from({length:legs},(_,k)=>k):[],o=standing();
   return`<p><b>${C.name}</b>, par ${C.par}. ${MODES[mode][0]}${legs>1?`, level ${min(tourN+1,legs)} of ${legs}`:''}.</p><table><tr><th></th>${cols.map(k=>`<th>L${k+1}</th>`).join('')}<th>${legs>1?'Total':'Points'}</th></tr>${o.map(i=>`<tr><td><i style="background:${TEAM[i].a}"></i>${esc(who(i))}<small>${P[i].cup?'In the hatch':`${P[i].shots} shot${P[i].shots==1?'':'s'} left`}</small></td>${cols.map(k=>`<td>${k<done?hist[k][i]??0:k==done?P[i].pts:'-'}</td>`).join('')}<td><b>${total(i)}</b></td></tr>`).join('')}</table>`}
 function drawMenu(){const play=paused,title=!play;for(const b of $('#tabs').children)b.setAttribute('aria-pressed',b.dataset.t==tab);$('#tabscores').hidden=tab!='scores';$('#tabset').hidden=tab!='set';if(tab=='scores')$('#tabscores').innerHTML=scoreTable();

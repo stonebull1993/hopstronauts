@@ -22,12 +22,12 @@ function beltPatch(d){const STEP=.5,raw=[],P0=d.pts,n=P0.length-1,cat=(a,b,c,e,u
     inv(g){let b=1e9,k=0;for(let i=0;i<S1.length;i++){const s=S1[i],e=W3?(s[0]-g.x)**2+(s[1]-g.z)**2:(1-dot(s,g.n))*2*q.r*q.r;if(e<b){b=e;k=i}}const m=sm[k],t0=lifted?up3(g.x,g.z).map((v,j)=>v*(C.R+S1[k][2])-(j==1?C.R:0)):W3?surfAt(g.x,g.z):add(q.c,g.n,q.r),v=sub(t0,m.p);return[dot(v,m.r),k*STEP+dot(v,m.f)]}};
   return finish2(o)}
 const finish2=o=>{o.fwd=(u,w)=>flat(sub(o.pt(u,w+.2),o.pt(u,w-.2)),o.nAt(u,w));o.frame=(u,w,h=0,a=0)=>M(frame(o.pt(u,w,h),o.fwd(u,w),o.nAt(u,w)),RY(-a));return o};
-const NAME={rings:'Score ring',belt:'Zoom belt',disc:'Spin disc',taxi:'Taxi bug',chimes:'Chime crystals',domino:'Domino stones',bloom:'Bubble bloom',seesaw:'Seesaw',tube:'Slide tube',posts:'Fire hydrants',swim:'Lake',foe:'Danger zone'};
-const FOE={cloud:'Storm cloud',grump:'Vacuum',snap:'Snapper',whirl:'Whirlpool'},foeHigh={cloud:7.5,grump:3.4,snap:3.4,whirl:1};
+const NAME={rings:'Food bowl',belt:'Zoom belt',disc:'Spin disc',taxi:'Taxi bug',chimes:'Chime crystals',domino:'Domino stones',bloom:'Bubble bloom',seesaw:'Seesaw',tube:'Slide tube',posts:'Fire hydrants',swim:'Lake',foe:'Danger zone'};
+const FOE={cloud:'Storm cloud',grump:'Vacuum',snap:'Snapper',whirl:'Bath time'},foeHigh={cloud:7.5,grump:3.4,snap:3.4,whirl:1};
 // where a foe holds the frog it has caught
 const foeAt=f=>f.pa.pt(0,0,{cloud:big(2.3,1.8),grump:1.6,snap:2.6,whirl:.1}[f.foe]);
 // things to pick up. Each is taken once a level; `taken` holds stars by number and these from PICK upwards
-const PICK=1000,ITEMN={jet:'Jetpack',grip:'Grip boots',shot:'Extra shot',tee:'Power tee',glide:'Glider',mag:'Magnet',star:'Golden bone',mull:'Do-over'};let ITEMS=[];
+const PICK=1000,ITEMN={jet:'Jetpack',grip:'Grip boots',shot:'Extra shot',tee:'Power tee',glide:'Frisbee',mag:'Magnet',star:'Golden bone',mull:'Do-over'};let ITEMS=[];
 const big=(a,b)=>W3?a:b; // big-planet size, small-planet size
 function makeFeats(){
   ITEMS=(C.items||[]).map(([t,a])=>W3?{t,p:surfAt(a[0],a[1],dryAt(a[0],a[1])-land(a[0],a[1])+a[2]),n:up3(a[0],a[1]),x:a[0],z:a[1]}:{t,p:spot(a[0],a[1],a[2]),n:nrm(a[1]),i:a[0]});
@@ -56,11 +56,11 @@ function makeFeats(){
 }
 const along=(w,s)=>{let k=1;while(k<w.d.length-1&&w.d[k]<s)k++;const u=clamp((s-w.d[k-1])/(w.d[k]-w.d[k-1]||1),0,1);return[lerp(w.pts[k-1],w.pts[k],u),nrm(sub(w.pts[k],w.pts[k-1]))]};
 function featDew(){const o=[];for(const f of FE){
-  if(f.t=='belt'){for(let s=2.5;s<f.len-1;s+=big(5,3))o.push(f.pa.pt(0,s,1.1));for(const l of f.leaps)if(l)for(let k=1;k<5;k++)o.push(along(l,l.d.at(-1)*k/5)[0])}
+  if(f.t=='belt'){for(let s=2.5;s<f.len-1;s+=big(7,3.6))o.push(f.pa.pt(0,s,1.1));for(const l of f.leaps)if(l)for(let k=1;k<4;k++)o.push(along(l,l.d.at(-1)*k/4)[0])}
   if(f.t=='tube')for(const w of f.way)if(w.risk){const a=w.d[f.fork],L=w.d.at(-1)-a;for(let k=0;k<6;k++)o.push(along(w,a+L*(.12+k*.15))[0])}
   if(f.t=='bloom'){const d=sub(f.goal,f.top),L=min(len(d)*.8,22),n=f.pa.nAt(0,0),fw=flat(d,n),s=crs(fw,n);for(let k=0;k<6;k++){const m=5+k*L/6,sd=(k%2?1:-1)*(k?3.2:1);
     if(W3){const[x,z]=coords(add(add(f.top,fw,m),s,sd));if(abs(x)<27)o.push(surfAt(x,z,(inPond(x,z)?dryAt(x,z)-land(x,z):0)+7))}else o.push(add(add(add(f.top,nrm(d),m),s,sd),n,2.6))}}
-  if(f.t=='swim')for(let k=0;k<6;k++){const a=k*1.047+.5;if(W3){const[x,z,rx,rz]=f.pond.o,u=x+cos(a)*rx*.62,v=z+sin(a)*rz*.62;o.push(surfAt(u,v,f.pond.y-land(u,v)+.7))}else o.push(spot(f.planet,[cos(a)*.75,.55,sin(a)*.75],.7))}}return o}
+  if(f.t=='swim')for(let k=0;k<4;k++){const a=k*1.571+.5;if(W3){const[x,z,rx,rz]=f.pond.o,u=x+cos(a)*rx*.62,v=z+sin(a)*rz*.62;o.push(surfAt(u,v,f.pond.y-land(u,v)+.7))}else o.push(spot(f.planet,[cos(a)*.75,.55,sin(a)*.75],.7))}}return o}
 // dominoes that have fallen over water are a bridge
 const bridgeAt=(x,z)=>{for(const f of FE)if(f.down){const[u,w]=f.pa.inv({x,z});if(abs(u)<1.15&&w>-.6&&w<f.len+2)return dryAt(x,z)+.75}return null};
 const taxiS=(f,tm)=>{const x=(((tm*1.6+f.ph)%(2*f.len))+2*f.len)%(2*f.len);return x<f.len?[x,1]:[2*f.len-x,-1]};
@@ -99,8 +99,8 @@ function board(f){hb.cv=0;
   else if(f.t=='seesaw'){
     if(q[1]>0){f.tilt=1;pos=seesawEnd(f,1);gadget(f.id,50,'Take a seat');note(200,.2,'sine',120,.2);nup=near(pos).n;ride=null;ringCheck();return set('settle')}
     f.tilt=-1;pos=seesawEnd(f,-1);const seat=seesawEnd(f,1),r=P.findIndex((p,i)=>i!=cur&&!p.done&&len(sub(p.pos,seat))<1.7);gadget(f.id,50,'Seesaw');
-    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)),1);if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];ON?.tell('l',[r,f.i]);gain(100,ON?`${who(cur)} launched ${who(r)}!`:`You launched ${TEAM[r].n}!`)}}}
-  else if(f.t=='foe'){used.add(f.id);ride.from=[...pos];ride.taps=0;squash=1;pop(FOE[f.foe]+' got you! Tap fast!');note(160,.35,'sawtooth',70,.16);note(90,.3,'square',60,.1);burst(pos,ROLE.danger,14,6)}
+    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)),1);if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];ON?.tell('l',[r,f.i]);gain(100,ON?`${who(cur)} launched ${who(r)}!`:`You launched ${who(r)}!`)}}}
+  else if(f.t=='foe'){used.add(f.id);ride.from=[...pos];ride.taps=0;squash=1;pop(f.foe=='whirl'?'Bath time! Tap fast!':FOE[f.foe]+' got you! Tap fast!');note(160,.35,'sawtooth',70,.16);note(90,.3,'square',60,.1);burst(pos,ROLE.danger,14,6)}
   else if(f.t=='swim'){if(breath<=0)breath=2;ride.steer=0;ride.sec=0;ride.far=0;ride.look=flat(cdir,g.n);burst(pos,'#e8f8ff',20,7);note(520,.4,'sine',150,.2);note(900,.25,'triangle',260,.07,.05);used.has(f.id)?pop('Back in!'):gadget(f.id,30,'Splash!')}
   set('ride')}
 // where a launched rival ends up, or null if that would send them into trouble
@@ -152,7 +152,7 @@ const RIDES={
   // grabbed: shaken about, then thrown any old way. Four quick taps and you slip free
   foe:{tip:()=>'Tap fast to wriggle free!',tap(){ride.taps++;squash=.7;note(500+ride.taps*90,.07,'square',700+ride.taps*90,.07);if(ride.taps>=4){pop('Wriggled free!');note(700,.2,'triangle',1400,.18);const n=near(pos).n;release(safely(fling(heading(pos,n),n,big(6,3.4),big(6.5,4.4))))}},
     go(dt){const{f}=ride,h=foeAt(f),n=near(h).n,k=sst(0,.3,ride.T),s=flat(cu,n);pos=add(add(lerp(ride.from,h,k),turn(flat([0,0,1],n),n,ride.T*(f.foe=='whirl'?11:24)),k*(f.foe=='whirl'?1.3:.35)),n,k*.25*sin(ride.T*31));ride.look=turn(flat([1,0,0],n),n,ride.T*9);
-      if(ride.T>1.5){const a=random()*2*PI;chain=0;gain(-40,`${FOE[f.foe]} throw!`);note(240,.5,'sawtooth',60,.14);release(safely(fling(turn(flat([0,0,-1],n),n,a),n,big(8+random()*4,4+random()*2),big(8.5,5.6))))}}},
+      if(ride.T>1.5){const a=random()*2*PI;chain=0;gain(-40,f.foe=='whirl'?'Rinsed off!':`${FOE[f.foe]} throw!`);note(240,.5,'sawtooth',60,.14);release(safely(fling(turn(flat([0,0,-1],n),n,a),n,big(8+random()*4,4+random()*2),big(8.5,5.6))))}}},
   posts:{tip:()=>'Rattle, rattle!',go(dt){const{f}=ride,p=f.pa,q=f.at3[ride.to],dx=q[0]-ride.p0[0],dy=q[1]-ride.p0[1],l=hypot(dx,dy)||1,e=[q[0]-dx/l*(f.pr+R),q[1]-dy/l*(f.pr+R)],u=clamp(ride.T/ride.leg,0,1);pos=p.pt(mix(ride.p0[0],e[0],u),mix(ride.p0[1],e[1],u),R+.35+sin(u*PI)*.35);
       if(u>=1){bump[f.id+ride.to]=1;combo();gain(10*chain,'Ping!'+xN());note(pitch(ride.n*2),.16,'square',pitch(ride.n*2)*1.3,.09);burst(pos,['#ff4f8b','#ffd23c','#1fe0d0'][ride.to],7,5);ride.n++;ride.left--;
         if(ride.left<=0){const n=p.nAt(0,0),o=flat(sub(pos,p.pt(...q)),n);return release(safely(fling(nrm(add(o,ride.look,1.2)),n,big(8,4),big(5.5,3.6))))}
@@ -161,10 +161,10 @@ const RIDES={
 function linkBelt(n,s){ride={f:n,k:'belt',T:0,s,u:0,look:n.pa.fwd(0,0),links:(ride.links||0)+1};bump[n.id]=1;gadget(n.id,40,`Belt link ${ride.links}`);squash=.5;ui()}
 function rideStep(dt){if(looking||!ride)return;ride.T+=dt;const r=ride;RIDES[r.k].go(dt);if(ride==r){gNow=near(pos);if(r.k!='foe')cdir=nrm(ez(cdir,ride.look,3,dt))}}
 // score rings: land or stop inside to multiply everything this shot has earned
-function ringCheck(){const g=near(pos);for(const f of FE)if(f.t=='rings'&&!used.has(f.id)&&f.pa.ok(g)&&g.gap<R+1){const d=hypot(...f.pa.inv(g))/f.r;if(d<1){used.add(f.id);const n=d<.34?5:d<.67?3:2,b=clamp(shotPts*(n-1),25*n,600);combo();bump[f.id]=1;gain(b,n==5?'Bullseye ×5!':`Score ring ×${n}`);for(let k=0;k<n;k++)note(pitch(k*2),.2,'triangle',pitch(k*2)*1.5,.14,k*.07);burst(pos,n==5?'#1fe0d0':'#ffd23c',10+n*3,8)}}}
+function ringCheck(){const g=near(pos);for(const f of FE)if(f.t=='rings'&&!used.has(f.id)&&f.pa.ok(g)&&g.gap<R+1){const d=hypot(...f.pa.inv(g))/f.r;if(d<1){used.add(f.id);const n=d<.34?5:d<.67?3:2,b=clamp(shotPts*(n-1),25*n,600);combo();bump[f.id]=1;gain(b,n==5?'Bullseye ×5!':`Food bowl ×${n}`);for(let k=0;k<n;k++)note(pitch(k*2),.2,'triangle',pitch(k*2)*1.5,.14,k*.07);burst(pos,n==5?'#1fe0d0':'#ffd23c',10+n*3,8)}}}
 function chimeCheck(g){for(const f of FE)if(f.t=='chimes'&&f.pa.ok(g)&&g.gap<3){const[u,w]=f.pa.inv(g);if(abs(u)<1.35)for(let k=0;k<f.n;k++){const id=f.id+'c'+k;if(!used.has(id)&&abs(w-f.w0-k*f.gap)<f.gap*.55){used.add(id);bump[id]=1;chain++;gain(15*chain,'Chime'+xN());note(pitch(k*2),.5,'sine',pitch(k*2),.2);note(pitch(k*2)*2,.4,'sine',pitch(k*2)*2,.07);burst(f.pa.pt(0,f.w0+k*f.gap,1.4),'#ffffff',5,4);
   let all=true;for(let j=0;j<f.n;j++)all&&=used.has(f.id+'c'+j);if(all)gain(40*chain,'Full chime!'+xN())}}}}
-function collect(rad){DEW.forEach((c,i)=>{if(!taken.has(i)&&len(sub(pos,c))<rad){taken.add(i);gain(10*times(),'');note(pitch(dewRun++)*2,.14,'sine',pitch(dewRun)*2,.12);burst(c,'#ffe45c',5,3)}});
+function collect(rad){if(GEAR.length)chase(rad);DEW.forEach((c,i)=>{if(!taken.has(i)&&len(sub(pos,c))<rad){taken.add(i);gain(10*times(),'');note(pitch(dewRun++)*2,.14,'sine',pitch(dewRun)*2,.12);burst(c,'#ffe45c',5,3)}});
   ITEMS.forEach((q,i)=>{if(!taken.has(PICK+i)&&len(sub(pos,q.p))<rad+.7){taken.add(PICK+i);const p=P[cur];q.t=='jet'?p.jets=min(9,p.jets+1):q.t=='grip'?p.grips=min(9,p.grips+1):q.t=='shot'?p.shots++:p.bag[BAG.indexOf(q.t)]++;pop((q.t=='shot'?'':'+1 ')+ITEMN[q.t]+'!');[0,4,9].forEach((k,j)=>note(660*2**(k/12),.16,'triangle',660*2**(k/12),.16,j*.07));burst(q.p,'#ffffff',18,6);ui()}})}
 
 /* ---------- how the features look ---------- */
@@ -177,7 +177,9 @@ function bakeFeats(){
   for(const j of C.jelly){const[a,r]=W3?[patch([j[0],j[1]]),j[2]]:[patch([j[0],j[1]]),j[2]];plate(a,0,0,r*1.42)}
   for(const s of LIFT)plate(patch([s.x,s.z]),0,0,2.5);
   for(const f of FE){const a=f.pa;
-    if(f.t=='rings'){const K=[ROLE.move,ROLE.ink,ROLE.white,ROLE.ink,ROLE.score,ROLE.ink,ROLE.white].map(hex),E=[0,.31,.355,.64,.685,.96,1.03,1.09];for(let k=0;k<7;k++)for(let i=0;i<40;i++){const p=(r,j)=>a.pt(cos(j/40*2*PI)*r*f.r,sin(j/40*2*PI)*r*f.r,.09);quad(p(E[k],i),p(E[k+1],i),p(E[k+1],i+1),p(E[k],i+1),a.nAt(0,0),K[k])}}
+    if(f.t=='rings'){const K=[ROLE.move,ROLE.ink,ROLE.white,ROLE.ink,ROLE.score,ROLE.ink,ROLE.white].map(hex),E=[0,.31,.355,.64,.685,.96,1.03,1.09];for(let k=0;k<7;k++)for(let i=0;i<40;i++){const p=(r,j)=>a.pt(cos(j/40*2*PI)*r*f.r,sin(j/40*2*PI)*r*f.r,.09);quad(p(E[k],i),p(E[k+1],i),p(E[k+1],i+1),p(E[k],i+1),a.nAt(0,0),K[k])}
+      for(let i=0;i<40;i++){const p=(j,h,r)=>a.pt(cos(j/40*2*PI)*r*f.r,sin(j/40*2*PI)*r*f.r,h),hh=big(.5,.26),c=hex(ROLE.score);quad(p(i,.05,1.12),p(i,hh,1.09),p(i+1,hh,1.09),p(i+1,.05,1.12),a.nAt(0,0),c);quad(p(i,hh,1.09),p(i,hh,1.03),p(i+1,hh,1.03),p(i+1,hh,1.09),a.nAt(0,0),hex('#ffffff'));quad(p(i,hh,1.03),p(i,.1,1),p(i+1,.1,1),p(i+1,hh,1.03),a.nAt(0,0),c)} // a rim, so it reads as a food bowl
+      for(let i=0;i<22;i++){const g=i*2.4,r=f.r*(.38+(i%4)*.045+(i%3?0:.36));w.ball(M(a.frame(cos(g)*r,sin(g)*r,.16),S(big(.2,.1))),i%2?'#a8744c':'#8f5f3e',6,4)}}
     if(f.t=='belt'){const W0=f.wide,rows=[[-1.42,-1.3,ROLE.ink,.1],[-1.3,-1.06,ROLE.white,.3],[-1.06,1.06,ROLE.bed,.16],[1.06,1.3,ROLE.white,.3],[1.3,1.42,ROLE.ink,.1]];
       for(let s=0;s<f.len;s+=.5){const e=min(f.len,s+.5);for(const[x,y,c,h]of rows)quad(a.pt(x*W0,s,h),a.pt(y*W0,s,h),a.pt(y*W0,e,h),a.pt(x*W0,e,h),a.nAt(0,s),hex(c));
         for(const x of[-1.3,-1.06,1.06,1.3]){const n=a.nAt(0,s);quad(a.pt(x*W0,s,.06),a.pt(x*W0,s,.3),a.pt(x*W0,e,.3),a.pt(x*W0,e,.06),n,hex(ROLE.white))}}
@@ -193,15 +195,15 @@ function bakeFeats(){
     if(f.t=='foe'){const N=28,wd=big(.34,.2);for(let i=0;i<N;i+=1){const p=(r,j)=>a.pt(cos(j/N*2*PI)*r,sin(j/N*2*PI)*r,.1);quad(p(f.r-wd,i),p(f.r,i),p(f.r,i+1),p(f.r-wd,i+1),a.nAt(0,0),hex(i%2?ROLE.danger:'#ffffff'))}if(f.foe!='whirl')plate(a,0,0,big(1.3,.9),.06)} // red and white ring: keep out
     if(f.t=='seesaw'){plate(a,0,0,f.L*.42);w.lathe(M(a.frame(0,0,.02),S(.8,.75,1)),[[1,0],[.3,1],[0,1]],['#ffffff','#ffffff','#ffffff'],4)}
     if(f.t=='posts'){plate(a,0,0,big(3.4,2));for(const[x,y]of f.at3)w.lathe(M(a.frame(x,y,0),S(f.pr)),[[1.1,0],[1,.25],[.5,.45],[.5,1.1],[.5,1.1],[.5,1.6],[.5,1.6],[.5,2.3]],['#ffffff','#ffffff','#ffffff','#ffffff',ROLE.bounce,ROLE.bounce,'#ffffff','#ffffff'],12)}
-    if(f.t=='tube'){plate(a,0,0,big(2.2,1.6));const r=big(1.2,1);f.way.forEach((q,i)=>{const from=i?f.fork-1:0,pts=q.pts.slice(from);for(let k=0;k<pts.length-1;k+=2){const stem=i==0&&k<f.fork,sk=!stem&&q.risk?(riskSkin??=new Mesh()):(safeSkin??=new Mesh());sk.tube([pts[k],pts[min(pts.length-1,k+2)]],r,'#ffffff',11)}
-        for(let k=0;k<pts.length;k+=5){const d=nrm(sub(pts[min(pts.length-1,k+1)],pts[max(0,k-1)])),end=k==0&&i==0||k+5>=pts.length,stem=i==0&&k<f.fork;w.hoop(M(facing(pts[k],d),RX(PI/2)),r*1.05,big(.13,.1)*(end?2.1:1),end?[ROLE.move,ROLE.ink]:q.risk&&!stem?ROLE.danger:'#ffffff',end?18:14,5)}})}
+    if(f.t=='tube'){plate(a,0,0,big(2.2,1.6));const r=big(1.2,1);f.way.forEach((q,i)=>{const from=i?f.fork-1:0,pts=q.pts.slice(from);for(let k=0;k<pts.length-1;k+=2){const stem=i==0&&k<f.fork,sk=!stem&&q.risk?(riskSkin??=new Mesh()):(safeSkin??=new Mesh());sk.tag(lerp(pts[k],pts[min(pts.length-1,k+2)],.5),r*1.3);sk.tube([pts[k],pts[min(pts.length-1,k+2)]],r,'#ffffff',11)}
+        for(let k=0;k<pts.length;k+=5){const d=nrm(sub(pts[min(pts.length-1,k+1)],pts[max(0,k-1)])),end=k==0&&i==0||k+5>=pts.length,stem=i==0&&k<f.fork;w.tag(pts[k],r*1.2);w.hoop(M(facing(pts[k],d),RX(PI/2)),r*1.05,big(.13,.1)*(end?2.1:1),end?[ROLE.move,ROLE.ink]:q.risk&&!stem?ROLE.danger:'#ffffff',end?18:14,5)}});w.tag()}
   }
   chunks.push({...up(w,false),glow:.1});if(safeSkin)waters.push({...up(safeSkin,false),glow:.16,tint:[.62,.82,1,.34]});if(riskSkin)waters.push({...up(riskSkin,false),glow:.16,tint:[1,.42,.34,.38]})}
 function drawFeats(put,item,one){
   const arrow=[...hex(ROLE.move),1],shut=[.42,.4,.56,1],g1=1+zoom*.5;
   for(const f of FE){const a=f.pa,on=ride?.f==f,w=wob(f.id);
     if(f.t=='foe'){const h=foeAt(f),n=a.nAt(0,0),spent=used.has(f.id)&&!on,q=!on?0:sst(0,.3,ride.T),face=flat(sub(on&&ride.from||eye,h),n),sz=big(1.25,.9);
-      if(f.foe=='whirl'){for(let k=0;k<3;k++)put(gSwirl,M(a.frame(0,0,.12+k*.02),RY(t*(on?7:2.6)+k*2.1),S(f.r*(.3-.07*k))),spent?[.7,.8,.9,1]:one,.4);put(gWave,M(a.frame(0,0,.14),S(f.r*(1-(t*.5)%1))),[1,.6,.5,1],.6)}
+      if(f.foe=='whirl'){for(let k=0;k<3;k++)put(gSwirl,M(a.frame(0,0,.12+k*.02),RY(t*(on?7:2.6)+k*2.1),S(f.r*(.3-.07*k))),spent?[.7,.8,.9,1]:one,.4);put(gWave,M(a.frame(0,0,.14),S(f.r*(1-(t*.5)%1))),[1,.6,.5,1],.6);const h=a.pt(0,0,.1);item(gTub,M(frame(add(h,n,sin(t*1.7+f.i)*.08),face,n),RZ(sin(t*1.3)*.05+(on?sin(t*30)*.1:0)),S(big(.95,.7)*(1+(bump[f.id]||0)*.2))),spent?[.7,.78,.88,1]:one,.12,.5);for(let k=0;k<5;k++){const u=(t*.5+k/5)%1,q=k*2.4+t;put(gLow,M(T(...add(add(h,turn(face,n,q),big(1.1,.8)*(.4+u)),n,.8+u*2.2)),S(.16*(1-u)+.04)),[1,1,1,1],.7)}}
       else item(f.foe=='cloud'?gCloud:f.foe=='snap'?gSnap:gRock,M(frame(add(f.foe=='snap'?a.pt(0,0,0):h,n,f.foe=='snap'?0:sin(t*1.6+f.i)*.25+(f.foe=='cloud'?big(2.5,1.7)-q*.3:-q*1.5)),f.foe=='snap'?flat(sub(eye,h),n):face,n),RZ(on?sin(t*40)*.18:sin(t*2+f.i)*.07),S(sz*(1+q*.25+(bump[f.id]||0)*.2)*(spent?.8:1))),spent?[.7,.68,.78,1]:one,.14,.3);
       if(f.foe=='cloud'&&!spent&&(on||sin(t*3.1+f.i*2)>.93))put(gBolt,M(frame(add(h,n,big(1.6,1)),face,n),S(big(1,.7))),one,1)}
     else if(f.t=='swim'){f.spots.forEach((b,k)=>{const w=bump[f.id+'b'+k]||0;item(gBuoy,M(frame(add(b.p,b.n,sin(t*1.7+k*2)*.1),SF,b.n),RZ(sin(t*1.3+k)*.12+sin((1-w)*20)*w*.4),S(big(1,.8)*(1+w*.3))),used.has(f.id+'b'+k)?[.62,.6,.72,1]:one,.16,.6)});if(on){const n=near(pos).n;for(let k=0;k<2;k++){const u=(t*.9+k*.5)%1;put(gWave,M(frame(add(pos,n,.02),SF,n),S(.8+u*2.2,.5,.8+u*2.2)),[.85,.96,1,1],.6*(1-u))}}}

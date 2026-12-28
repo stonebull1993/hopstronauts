@@ -50,6 +50,7 @@ function touchDown(p,v,g,h,b){const kind=g.b?'stone':W3?kindAt(g.x,g.z):'rock',f
   else{v=add(v,n,-min(0,vn));const s=len(v),k=exp(-(f[1]+(b.roll||kind=='ice'?0:2.5))*h)*max(0,1-f[2]*h/max(s,.01));v=v.map(x=>x*k)}
   return{p,v,vn,n,kind}}
 const jellyMin=()=>W3?17:11.5,topSpeed=()=>W3?25:17,offCourse=g=>W3&&(abs(g.x)>30||g.z>C.start[1]+12.5||g.z<C.hatch[1]-14.5);
+const hoopR=()=>C.hoop||2.1; // how wide the guide hoops are
 const splashAt=g=>{if(!W3||g.b)return;const p=inPond(g.x,g.z);return p&&g.gap+land(g.x,g.z)<p.y+.25?p:null};
 // the flight ahead, using the same rules as step(). It ends at the first thing that grabs the frog; after a plain landing it goes on to show the hops
 function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,from:[...p],...b};let still=0,g=near(p),first=null,out=o,boost=0;
@@ -60,40 +61,41 @@ function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,from:[...p]
     if(C.hole&&len(sub(p,C.hole))<1.5)return end('hole');
     if(jellyAt.some(j=>{const d=sub(p,j.p);return len(d)<j.r+R&&dot(d,v)<0}))return end('jelly');
     const hs=bump1(p,v)||wallHit(p,v);if(hs)return end('stone',null,HITS[hs.s.kind][0]);
-    if(RING.some((c,k)=>!used.has('r'+k)&&len(sub(p,c.p))<2.1))return end('hoop');
+    if(RING.some((c,k)=>!used.has('r'+k)&&len(sub(p,c.p))<hoopR()))return end('hoop');
     if(DISH.some((c,k)=>cd<0&&!used.has('d'+k)&&len(sub(p,c))<2.5))return end('dish');
-    const hd=sub(HP,p),hl=len(hd),sp=len(v);v=reelIn(v,hd,hl,b,h);
-    if(hl<1.9&&sp<19)return end('hatch',HN);
+    const hd=sub(HP,p),hl=len(hd),sp=len(v),closed=hl<10&&shut(b);if(!closed)v=reelIn(v,hd,hl,b,h);
+    if(hl<1.9&&sp<19)return end(closed?'shut':'hatch',HN);
     g=near(p);const f=caught(p,g,cd,tm==null?null:tm+i*h);if(f)return end(f.t=='posts'?'bounce':f.t=='swim'?'swim':f.t=='foe'?'foe':'feat',null,f.foe?FOE[f.foe]+'!':NAME[f.t]);
     const w=splashAt(g);if(w&&!w.swim)return end('water',null,w.msg);if(offCourse(g))return end('off');
     if(g.gap<R){const q=PL[g.i];if(q.sun)return end('sun');if(q.push)return end('push');
       const was=b.hops,c=touchDown(p,v,g,h,b);p=c.p;v=c.v;
       if(c.stuck)return end('stop',c.n,'Sticks here');
-      if(!b.roll&&was==null&&!first){const ring=FE.find(f=>f.t=='rings'&&f.pa.ok(g)&&hypot(...f.pa.inv(g))<f.r);first={o,p,boost,kind:ring?'score':'land',n:c.n,label:ring?`Score ring ×${[5,3,2][min(2,floor(hypot(...ring.pa.inv(g))/ring.r*3))]}`:null};out=[]}
+      if(!b.roll&&was==null&&!first){const ring=FE.find(f=>f.t=='rings'&&f.pa.ok(g)&&hypot(...f.pa.inv(g))<f.r);first={o,p,boost,kind:ring?'score':'land',n:c.n,label:ring?`Food bowl ×${[5,3,2][min(2,floor(hypot(...ring.pa.inv(g))/ring.r*3))]}`:null};out=[]}
       still=len(v)<1?still+h:0;if(still>.2)return end('stop',c.n)}
     else if(!W3&&g.gap>(C.far||19))return end('lost')}
   return end('orbit')}
-const LAND={land:['Lands here','#fff7e2'],stop:['Stops here','#fff7e2'],hatch:['Into the hatch!',ROLE.score],score:['Score ring',ROLE.score],feat:['Ride',ROLE.move],swim:['Dive in!','#6fc3ff'],foe:['Danger zone!','#ff8a78'],bounce:['Fire hydrants','#ff86b6'],jelly:['Spring pad','#ff86b6'],push:['Pop planet','#ff86b6'],hoop:['Guide hoop',ROLE.move],dish:['Dish catch',ROLE.move],tree:['Hits a tree','#d8d2ea'],stone:['Hits a boulder','#d8d2ea'],
+const LAND={land:['Lands here','#fff7e2'],stop:['Stops here','#fff7e2'],hatch:['Into the hatch!',ROLE.score],shut:['Hatch is shut','#ff8a78'],score:['Food bowl',ROLE.score],feat:['Ride',ROLE.move],swim:['Dive in!','#6fc3ff'],foe:['Danger zone!','#ff8a78'],bounce:['Fire hydrants','#ff86b6'],jelly:['Squeaky toy','#ff86b6'],push:['Pop planet','#ff86b6'],hoop:['Guide hoop',ROLE.move],dish:['Dish catch',ROLE.move],tree:['Hits a tree','#d8d2ea'],stone:['Hits a boulder','#d8d2ea'],
   hole:['Black hole!','#ff8a78'],sun:['Into the sun!','#ff8a78'],water:['Splash!','#ff8a78'],off:['Off the course!','#ff8a78'],lost:['Lost in space!','#ff8a78'],orbit:['Long orbit','#ffffff']};
 const set=s=>{if(s!='fly')burn=null;state=s;stateT=0;ui()};
 function pop(s){ON?.tell('e',s);const e=$('#pop');e.textContent=s;e.classList.remove('zip');void e.offsetWidth;e.classList.add('zip')}
 function burst(p,col,n=10,sp=6){ON?.tell('b',[p.map(v=>+v.toFixed(1)),col,n,sp]);for(let i=0;i<n&&parts.length<80;i++){const v=nrm([random()-.5,random()-.5,random()-.5]);parts.push({p:[...p],v:v.map(x=>x*sp*(.3+random()*.7)),l:.6+random()*.5,c:hex(col),s:.1+random()*.14})}}
 // points rise from the frog as small numbers, where they were earned
 let floats=[];function rise(n){ON?.tell('n',n);floats.push({s:(n>0?'+':'−')+abs(n),bad:n<0,p:[...pos],l:1.15,dx:(floats.length%3-1)*22});if(floats.length>9)floats.shift()}
-function gain(n,label){if(n>0){n*=pay;shotPts+=n}P[cur].pts=max(0,P[cur].pts+n);rise(n);if(label)pop(label);ui()}
+function gain(n,label){if(inTrick()){if(label)pop(label.replace(/ ×\d+$/,''));return}if(n>0){n*=pay;shotPts+=n}P[cur].pts=max(0,P[cur].pts+n);rise(n);if(label)pop(label);ui()}
 /* combos: the first thing you use in a shot pays x1, the second x2, the third x3, and so on until the shot ends */
 const times=()=>max(1,chain),combo=()=>{chain++;note(pitch(chain),.3,'triangle',pitch(chain)*1.5,.18);return chain},xN=()=>chain>1?` ×${chain}`:'';
-function gadget(id,pts,label){if(used.has(id))return;used.add(id);combo();gain(pts*chain,label+xN());ui()}
+function gadget(id,pts,label){if(used.has(id))return;used.add(id);combo();gain(pts*chain,label+xN());if(inTrick())trickStep();ui()}
 const power=()=>C.rough&&lie=='moss'?C.rough:FEEL[lie][0]; // long courses have deeper rough
 /* the perfect-hit meter: pulling sets how far, then the bar fills and empties. Full = most accurate, never stronger */
-let swingOn=false,swing=0,peek=0;const BEAT=1.4,sweet=()=>.92+.05*abs(curve),beat=()=>coach?2.1:BEAT,hitAt=s=>.5-.5*cos(s*2*PI/beat());
+let swingOn=false,swing=0,peek=0,setPow=0;const built=()=>setPow>0&&!remote&&state=='aim'&&!(drag&&!drag.turn); // setPow: power chosen with the slider. It stays until the hop, so the whole shot can be made without pulling back
+const BEAT=1.4,sweet=()=>.92+.05*abs(curve),beat=()=>coach?2.1:BEAT,hitAt=s=>.5-.5*cos(s*2*PI/beat());
 const aimPow=()=>state!='aim'||looking?0:pow||(peek>0?lastPow||.6:0); // touching the height slider previews the arc
 function startSwing(){if(remote)return;swingOn=true;swing=0;ui()}
 function strike(s=swing){if(!swingOn||remote)return;swingOn=false;const a=hitAt(s),B=beat(),early=s%B<B/2,k=sweet();launch(a>=k?{perfect:1}:{off:(k-a)/k,side:early?-1:1})}
 function launch(hit){
   if(looking||remote||state!='aim')return;swingOn=false;const planned=pow;if(hit?.off){yaw+=hit.side*hit.off*.16;pow*=1-hit.off*.14}
-  used.clear();from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
-  P[cur].shots--;P[cur].n++;coachShot();chain=0;breath=8;shotPts=0;hb={hops:null,roll:isRoll(loft),grip:false,from:[...pos],...shape(),from:[...pos]};arm={};dewRun=0;lastJet=-9;slow=0;air=0;cool=.35;spin=0;pow=0;note(140,.35,'sine',760,.22);note(90,.2,'triangle',50,.25);burst(pos,lie=='sand'?'#ffe09a':'#ffffff',12,5);set('fly');
+  used.clear();trail=[];trailN=0;from=[...pos];pay=1;const force=charge();spend();lastPow=planned;shotFrom=len(sub(HP,pos));vel=kick(bdir,nup,yaw,pow,loft,force);cdir=nrm(isRoll(loft)?flat(vel,nup):vel);
+  P[cur].shots--;P[cur].n++;coachShot();chain=0;breath=8;shotPts=0;hb={hops:null,roll:isRoll(loft),grip:false,from:[...pos],...shape(),from:[...pos]};arm={};dewRun=0;lastJet=-9;slow=0;air=0;cool=.35;spin=0;pow=setPow=0;note(140,.35,'sine',760,.22);note(90,.2,'triangle',50,.25);burst(pos,lie=='sand'?'#ffe09a':'#ffffff',12,5);set('fly');
   if(hit?.perfect){const big=abs(curve)>=.5;chain=1;gain(big?60:25,big?'Perfect curve!':'Perfect hop!');note(784,.2,'triangle',1568,.16);burst(pos,'#ffd23c',18,7)}else if(hit?.off>.12)pop(hit.side<0?'Early: drifts left':'Late: drifts right')}
 const flingDir=()=>turn(dz.mid,dz.n,dz.yaw);
 // one tap, two tools: in the air it fires the jetpack, and once you are hopping it arms the grip boots
@@ -120,22 +122,23 @@ let gNow={gap:9};
 function step(dt){ // one physics tick
   if(burn)thrust(dt);else vel=bend(pos,add(vel,pull(pos,gNow),dt*fallK(vel,gNow,hb)),gNow,hb,dt);if(GEAR.length&&!burn){blownBy=null;vel=blow(pos,vel,dt);if(blownBy&&!used.has(blownBy.id)){note(200,.8,'sawtooth',520,.05);gadget(blownBy.id,40,'Fan')}}if(LIFT.length){const[v,s]=steam(pos,vel,gNow,dt);vel=v;if(s&&!used.has('g'+s.x)){note(300,.6,'sine',1200,.14);gadget('g'+s.x,60,'Geyser')}}
   if(air>5)vel=vel.map(v=>v*exp(-.35*dt)); // long orbits slowly decay
-  pos=add(pos,vel,dt);air+=dt;cool-=dt;
+  pos=add(pos,vel,dt);air+=dt;cool-=dt;if(inTrick()&&trailN++%12==0&&trail.length<160)trail.push([...pos]);
   const sl=swingBy(pos,vel,hb);if(sl){vel=sl.v;bump['p'+sl.i]=1;note(180,.7,'sawtooth',900,.1);note(520,.5,'sine',1560,.14);burst(pos,'#ff5fb0',18,8);gadget('s'+sl.i,80,'Slingshot!')}
   if(GEAR.length&&!burn){const q=gearHit(pos,vel,hb,t);if(q){pos=q.p;vel=q.v;gearDone(q)}}
   if(C.hole&&len(sub(pos,C.hole))<1.5){burst(C.hole,'#ff4f8b',20,8);return lost('Swallowed!')}
-  jellyAt.forEach((j,i)=>{if(sphereHit(j.p,j.r,.8)){hb.hops=null;hb.roll=false;hb.cv=0;bump['j'+i]=1;const o=dot(vel,j.n),m=jellyMin(),top=topSpeed();if(o<m)vel=add(vel,j.n,m-o);const s=len(vel);if(s>top)vel=vel.map(v=>v*top/s);note(180,.28,'sine',620,.28);burst(pos,'#ff7ab8',9,5);gadget('j'+i,50,'Spring pad')}});
+  jellyAt.forEach((j,i)=>{if(sphereHit(j.p,j.r,.8)){hb.hops=null;hb.roll=false;hb.cv=0;bump['j'+i]=1;const o=dot(vel,j.n),m=jellyMin(),top=topSpeed();if(o<m)vel=add(vel,j.n,m-o);const s=len(vel);if(s>top)vel=vel.map(v=>v*top/s);note(180,.28,'sine',620,.2);note(1250,.13,'square',1900,.05);note(1800,.16,'square',1050,.045,.13);burst(pos,'#ff7ab8',9,5);gadget('j'+i,50,'Squeaky toy')}});
   const hs=bump1(pos,vel)||wallHit(pos,vel);if(hs){pos=hs.p;vel=hs.v;hb.cv=0;const k=hs.s.kind,h=min(1,-hs.vn/9);if(-hs.vn>1){squash=1;k=='tube'?(note(620,.3,'sine',410,.2*h+.04),note(1240,.18,'sine',830,.07)):note(k=='tree'?240:320,.08,'square',150,.05+.05*h);burst(add(pos,hs.n,-R),k=='tube'?'#8ff0ff':k=='tree'&&W3?C.k.leaf[0]:'#ffffff',6+4*h|0,4)}}
   if(len(vel)>3)for(const s of SOFT)if(abs(s.p[0]-pos[0])<2&&abs(s.p[2]-pos[2])<2&&t-(s.t0??-9)>2&&len(sub(s.p,pos))<s.r+R){s.t0=t;note(1300,.05,'triangle',500,.03);burst(s.p,s.c,4,3)} // small plants just rustle
-  RING.forEach((c,i)=>{if(!used.has('r'+i)&&len(sub(pos,c.p))<2.1){bump['r'+i]=1;const d=sub(c.to,pos);
+  RING.forEach((c,i)=>{if(!used.has('r'+i)&&len(sub(pos,c.p))<hoopR()){bump['r'+i]=1;const d=sub(c.to,pos);
     if(W3){const T0=len(d)/17,n=near(pos).n;vel=add(d.map(v=>v/T0),n,C.G*T0/2)}else vel=nrm(d).map(v=>v*14);
     cdir=nrm(vel);hb.hops=null;hb.cv=0;note(300,.5,'sine',1300,.15);burst(pos,'#ff8a2a',10,5);gadget('r'+i,60,'Guide hoop')}});
   DISH.forEach((c,i)=>{if(cool<0&&!used.has('d'+i)&&len(sub(pos,c))<2.5){dz=dishAim(i);pos=[...c];vel=[0,0,0];cdir=dz.mid;hb.cv=0;bump['d'+i]=1;gadget('d'+i,80,'Dish catch');set('dish')}});
   if(state!='fly')return;
   collect(1.45);
   const hd=sub(HP,pos),hl=len(hd),sp=len(vel);
-  vel=reelIn(vel,hd,hl,hb,dt);                       // the hatch gently reels you in
-  if(hl<1.9&&sp<19){pay=1;pos=add(HP,HN,R*.7);vel=[0,0,0];const p=P[cur],n=p.n;const pm=pointsMode();if(pm)combo();const b=pm?200*chain:500+150*p.shots;p.cup=true;[0,4,7,12].forEach((k,i)=>note(523*2**(k/12),.4,'triangle',523*2**(k/12),.18,i*.1));burst(add(HP,HN,1),'#1fe0d0',18,8);burst(add(HP,HN,1),'#ffd23c',24,10);gain(b,pm?'Docked!'+xN():n==1?'One-hop wonder!':n<C.par?`${C.par-n} under par!`:n==C.par?'Par!':'Docked!');setLook(false);return set('sink')}
+  const closed=hl<10&&shut(hb);if(!closed)vel=reelIn(vel,hd,hl,hb,dt); // the hatch gently reels you in
+  if(closed&&hl<1.9&&!hb.told){hb.told=1;pop('The hatch is still shut')}
+  if(!closed&&hl<1.9&&sp<19){pay=1;pos=add(HP,HN,R*.7);vel=[0,0,0];const p=P[cur],n=p.n;const pm=pointsMode();if(pm)combo();const b=pm?200*chain:500+150*p.shots;p.cup=true;[0,4,7,12].forEach((k,i)=>note(523*2**(k/12),.4,'triangle',523*2**(k/12),.18,i*.1));burst(add(HP,HN,1),'#1fe0d0',18,8);burst(add(HP,HN,1),'#ffd23c',24,10);gain(b,pm?'Docked!'+xN():n==1?'One-hop wonder!':n<C.par?`${C.par-n} under par!`:n==C.par?'Par!':'Docked!');setLook(false);return set('sink')}
   const g=gNow=near(pos),grab=caught(pos,g,cool,t);if(grab)return board(grab);chimeCheck(g);
   const w=splashAt(g);if(w&&!w.swim){burst(pos,w.c,24,9);return lost(w.msg)}if(offCourse(g))return lost('Off the course!');
   if(g.gap<R){const q=PL[g.i];
@@ -150,12 +153,13 @@ function step(dt){ // one physics tick
   else{if(g.gap>R+.3)slow=0;if(!W3&&g.gap>(C.far||19))lost('Lost in space!')}
 }
 function endTurn(){
+  if(inTrick())return P[cur].cup?trickWon():nextTry();
   const p=P[cur];p.pos=[...pos];if(pointsMode()&&p.cup){p.laps++;if(p.shots>0){p.cup=false;p.pos=fresh();taken=new Set([...taken].filter(i=>i>=PICK))}} // docked with shots to spare: back to the start, and the stars come back
   if(p.cup||p.shots<=0)p.done=true;
   if(ON)return ON.over();
   if(P.every(q=>q.done))return finish();
   let n=cur;do n=(n+1)%P.length;while(P[n].done);const same=n==cur;cur=n;if(!same)setLook(false);begin();if(!same)set('pass')}
-function begin(){const p=P[cur];pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=0;curve=0;arm={};pay=1;chain=0;
+function begin(){const p=P[cur];pos=[...p.pos];used.clear();ride=null;hb={hops:null,roll:false,grip:false};cool=0;ahead=null;const g=gNow=near(pos);nup=g.n;lie=W3?kindAt(g.x,g.z):'rock';bdir=heading(pos,nup);yaw=0;pow=setPow=0;curve=0;arm={};pay=1;chain=0;
   gust=newGust(lv);
   swingOn=false;peek=0;set('aim')}
 LEVELS.forEach(l=>l.shots0=l.par+3);
@@ -179,6 +183,6 @@ function showResult(){
   txt('#legnote',long?over?`Final standings after ${legs} levels`:`After level ${tourN} of ${legs}. ${solo?'':`${who(behind(tour))} has the lowest score and starts next.`}`:'');$('#legnote').hidden=!long;
   const under=n=>n==C.par?'par':abs(n-C.par)+(n<C.par?' under par':' over par'),how=p=>pointsMode()?`Docked ${p.laps} time${p.laps==1?'':'s'}`:p.cup?`Docked in ${p.n}, ${under(p.n)}`:'Never reached the hatch';
   $('#rank').innerHTML=order.map((p,k)=>`<li><i style="background:${TEAM[p.i].a}"></i><span>${esc(who(p.i))}<small>${long?`This level +${p.pts}. `:''}${how(p)}</small></span>${score(p.i)}</li>`).join('')+(solo&&!long?`<li><span><small>${pointsMode()?'':mine<C.stars[2]?`Next star at ${C.stars.find(s=>mine<s)}. `:'All three stars earned. '}Best so far: ${max(was,mine)}</small></span></li>`:'');
-  const nx=LEVELS[(lv+1)%LEVELS.length].name;$('#next').hidden=long&&over;$('#next').textContent=(long?`Level ${tourN+1}: `:'Next: ')+nx;$('#again').hidden=long&&!over;txt('#again',long?'New match':'Play again');txt('#menu',ON?'':'All levels');ON?.resultButtons();
+  const nx=LEVELS[(lv+1)%COURSES].name;$('#next').hidden=long&&over;$('#next').textContent=(long?`Level ${tourN+1}: `:'Next: ')+nx;$('#again').hidden=long&&!over;txt('#again',long?'New match':'Play again');txt('#menu',ON?'':'All levels');ON?.resultButtons();
   if(solo&&mine>was){best[bestKey()]=mine;keep('best.'+bestKey(),mine)}
   set('result')}

@@ -47,7 +47,7 @@ function room(f,code,me){
   const result=g=>({...g,ph:'result',tour:g.P.map((p,i)=>(g.tour[i]||0)+p[0]),tn:g.tn+1,h:[...(g.h||[]),g.P.map(p=>p[0])]});
   const nextUp=(g,from,skip)=>{const N=g.P.length;for(let k=1;k<=N;k++){const i=(from+k)%N;if(!g.P[i][4]&&i!=skip&&(here(g.who[i])||g.who[i]==me))return i}return-1};
   function take(v){ // a new turn, a new match, a result or back to the lobby
-    if(!v||v.n===n)return;let g;try{g=JSON.parse(v.data);if(!LEVELS[g.lv])throw 0;if(g.ph!='lobby'){if(!Array.isArray(g.who)||g.who.length!=g.P.length||!g.P.length||g.P.length>4||!g.P[g.cur])throw 0;g.P.forEach(p=>{if(p[2])fine(p[2],3)});fine(g.g,2)}}catch{return}
+    if(!v||v.n===n)return;let g;try{g=JSON.parse(v.data);if(!LEVELS[g.lv]||LEVELS[g.lv].trick)throw 0;if(g.ph!='lobby'){if(!Array.isArray(g.who)||g.who.length!=g.P.length||!g.P.length||g.P.length>4||!g.P[g.cur])throw 0;g.P.forEach(p=>{if(p[2])fine(p[2],3)});fine(g.g,2)}}catch{return}
     n=v.n;const old=game;game=g;buf=[];gap0=null;fx={};sentS='';heardAt=performance.now();if(!(paused&&old?.m==g.m&&g.ph=='play'))paused=false;mode=MODES[g.md]?g.md:'classic';legs=g.lg==4?4:1;hist=Array.isArray(g.h)?g.h.slice(0,8).map(a=>Array.isArray(a)?a.map(x=>num(x,0,1e7)):[]):[];
     if(g.ph=='lobby'){remote=false;seen=null;setLook(false);if(lv!=g.lv)load(g.lv);else{pos=fresh();nup=SN}ride=null;lobby=true;return set('title')}
     lobby=false;if(document.activeElement?.blur)document.activeElement.blur();if(lv!=g.lv)load(g.lv);const newOne=g.m!=seen||state=='title',before=P;seen=g.m;if(!remote&&old?.ph=='play')mine=loft;
@@ -70,7 +70,7 @@ function room(f,code,me){
     if(last&&d.w-last.w>300)buf.push({...last,w:d.w-110,t:d.t-.11,x:null,w1:null}); // after a quiet spell, start moving from where it was
     buf.push(d);if(buf.length>80)buf=buf.slice(-40)}
   function effects(a,T){a.done=true;const x=a.x||{};
-    for(const i of a.g||[]){const q=i>=PICK?ITEMS[i-PICK]?.p:DEW[i];if(!taken.has(i)&&q){taken.add(i);if(T-a.w<600)burst(q,i>=PICK?'#ffffff':'#ffe45c',i>=PICK?14:5,3)}}used=new Set(a.z||[]);for(const k of(a.w1||[]).slice(0,20))bump[k]=1;FE.forEach((f,i)=>{if(f.t=='belt')f.sel=a.b?.includes(i)?1:0});
+    for(const i of a.g||[]){const q=i>=CHASE?GEAR[i-CHASE]&&chaseAt(GEAR[i-CHASE],t).p:i>=PICK?ITEMS[i-PICK]?.p:DEW[i];if(!taken.has(i)&&q){taken.add(i);if(T-a.w<600)burst(q,i>=PICK?'#ffffff':'#ffe45c',i>=PICK?14:5,3)}}used=new Set(a.z||[]);for(const k of(a.w1||[]).slice(0,20))bump[k]=1;FE.forEach((f,i)=>{if(f.t=='belt')f.sel=a.b?.includes(i)?1:0});
     if(a.r?.k=='domino'){const f=FE[a.r.f];if(f.fall&&!f.fall.length)for(let k=0;k<f.n;k++)f.fall[k]=t-a.r.T+max(0,k-a.r.k0)*.19}
     if(T-a.w<600){for(const q of(x.a||[]).slice(0,12))if(Number.isFinite(q[0])&&q[0]>0&&q[1]<3)note(q[0],num(q[1],.02,3),['sine','square','sawtooth','triangle'].includes(q[2])?q[2]:'sine',num(q[3],30,9000),num(q[4],.001,.35),num(q[5],0,2));
       for(const q of(x.b||[]).slice(0,10))if(/^#[0-9a-f]{6}$/i.test(q[1]))burst(fine(q[0],3),q[1],num(q[2],1,30),num(q[3],1,12))}
@@ -128,7 +128,7 @@ $('#mk').onclick=()=>{wake();enter(null,$('#nick').value)};
 $('#jn').onclick=()=>{wake();enter($('#code').value.trim().toUpperCase(),$('#nick').value)};
 $('#code').onkeydown=e=>{if(e.key=='Enter')$('#jn').click()};$('#nick').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 $('#startgame').onclick=()=>{wake();ON?.begin(lv)};$('#picks2').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)ON?.pick(lv,b.dataset.m||mode,+b.dataset.l||legs)};$('#levels2').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)ON?.pick(+b.dataset.i)};
-$('#share').onclick=async()=>{const url=location.origin+location.pathname+'#'+ON.code;try{if(navigator.share)await navigator.share({title:'Hopstronauts',text:`Hop into my game. Room code ${ON.code}`,url});else{await navigator.clipboard.writeText(url);txt('#share','Link copied');setTimeout(()=>txt('#share','Share link'),1600)}}catch{}};
+$('#share').onclick=async()=>{const url=location.origin+location.pathname+'#'+ON.code;try{if(navigator.share)await navigator.share({title:'Cosmutts',text:`Hop into my game. Room code ${ON.code}`,url});else{await navigator.clipboard.writeText(url);txt('#share','Link copied');setTimeout(()=>txt('#share','Share link'),1600)}}catch{}};
 function fromLink(){const c=location.hash.slice(1).toUpperCase();if(!FIREBASE||ON||!CODEOK.test(c))return;lobby=true;$('#code').value=c;ui();if($('#nick').value)enter(c,$('#nick').value);else{say('Type your name, then tap Join.');$('#nick').focus()}}
 addEventListener('hashchange',fromLink);
 
