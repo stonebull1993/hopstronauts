@@ -12,7 +12,9 @@ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=a=>{const l=hypot(...a)||1;
 const look=(e,t,u=[0,1,0])=>{const z=nrm(sub(e,t)),x=nrm(crs(u,z)),y=crs(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
 class Mesh{
   constructor(){this.v=[];this.i=[];this.n=0}
-  vert(p,n,c){this.v.push(...p,...n,...c);return this.n++}
+  vert(p,n,c){this.v.push(...p,...n,...c);if(this.of)this.o.push(...this.of);return this.n++}
+  // everything drawn from here on is one object, with this middle and size, so it can be taken out of the view as a whole. No arguments: back to plain ground
+  tag(p,r){this.o??=[];while(this.o.length<this.n*4)this.o.push(0,0,0,0);this.of=p?[...p,r]:null}
   // spin a [radius,height] outline round the y axis; col is a hex or one hex per ring
   lathe(m,pr,col,seg=12){
     const cs=(Array.isArray(col)?col:[col]).map(hex),base=this.n,k=pr.length;
