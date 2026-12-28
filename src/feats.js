@@ -99,7 +99,7 @@ function board(f){hb.cv=0;
   else if(f.t=='seesaw'){
     if(q[1]>0){f.tilt=1;pos=seesawEnd(f,1);gadget(f.id,50,'Take a seat');note(200,.2,'sine',120,.2);nup=near(pos).n;ride=null;ringCheck();return set('settle')}
     f.tilt=-1;pos=seesawEnd(f,-1);const seat=seesawEnd(f,1),r=P.findIndex((p,i)=>i!=cur&&!p.done&&len(sub(p.pos,seat))<1.7);gadget(f.id,50,'Seesaw');
-    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)),1);if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];ON?.tell('l',[r,f.i]);gain(100,ON?`${who(cur)} launched ${who(r)}!`:`You launched ${who(r)}!`)}}}
+    if(r>=0){const path=glide(seat,fling(a.fwd(0,0),a.nAt(0,0),big(8,4.5),big(10,6)),1);if(path){P[r].fly={path,t0:t};P[r].pos=[...path.at(-1)];ON?.tell('l',[r,f.i]);gain(100,ON||botTurn()?`${who(cur)} launched ${who(r)}!`:`You launched ${who(r)}!`)}}}
   else if(f.t=='foe'){used.add(f.id);ride.from=[...pos];ride.taps=0;squash=1;pop(f.foe=='whirl'?'Bath time! Tap fast!':FOE[f.foe]+' got you! Tap fast!');note(160,.35,'sawtooth',70,.16);note(90,.3,'square',60,.1);burst(pos,ROLE.danger,14,6)}
   else if(f.t=='swim'){if(breath<=0)breath=2;ride.steer=0;ride.sec=0;ride.far=0;ride.look=flat(cdir,g.n);burst(pos,'#e8f8ff',20,7);note(520,.4,'sine',150,.2);note(900,.25,'triangle',260,.07,.05);used.has(f.id)?pop('Back in!'):gadget(f.id,30,'Splash!')}
   set('ride')}
@@ -132,7 +132,7 @@ const RIDES={
       if(W3){let[x,z]=coords(pos);x=clamp(x,-27,27);z=clamp(z,C.hatch[1]-10,C.start[1]+9);const lift2=dryAt(x,z)-land(x,z),h=mix(g.gap-lift2,min(7.5,1.8+ride.T*3.4),1-exp(-2.4*dt));pos=surfAt(x,z,lift2+h)}
       else{if(ride.T<1.6)pos=add(pos,n,3.2*dt);g=near(pos);if(g.gap<2&&ride.T>1.6)pos=add(pos,g.n,2-g.gap)}
       collect(2.4);if(ride.T>big(8.5,9)||len(sub(f.goal,pos))<big(6,2.6))RIDES.bloom.tap()}},
-  seesaw:{tip:()=>'Hold on!',go(){const{f}=ride;if(ride.T>.42){f.tilt=1;setTimeout(()=>{f.tilt=-1},700);note(180,.35,'sine',700,.28);release(safely(fling(f.pa.fwd(0,0),f.pa.nAt(0,0),big(10,5.2),big(10.5,6.4))),null)}}},
+  seesaw:{tip:()=>'Hold on!',go(){const{f}=ride;if(ride.T>.42){f.tilt=1;if(!dreaming)setTimeout(()=>{f.tilt=-1},700);note(180,.35,'sine',700,.28);release(safely(fling(f.pa.fwd(0,0),f.pa.nAt(0,0),big(10,5.2),big(10.5,6.4))),null)}}},
   tube:{tip(){const{f}=ride,w=f.way,s=i=>w[i].risk?'risky, +120':'safe, +40';return ride.s<w[0].d[f.fork]?`Tap a side! Left: ${s(0)}. Right: ${s(1)}`:''},
     tap(x){const{f}=ride;if(ride.s<f.way[0].d[f.fork]-.5){ride.side=x<innerWidth/2?0:1;ride.set=true;note(660,.1,'triangle',880,.12);ui()}},
     go(dt){const{f}=ride,w=f.way[ride.side],was=ride.s,k=w.d[f.fork];ride.s+=big(ride.s<k?11:15,ride.s<k?8:11)*dt;const[p,d]=along(w,ride.s);pos=p;ride.look=d;collect(1.7);if(was<k&&ride.s>=k){pop(w.risk?'Risky side!':'Safe side');ui()}

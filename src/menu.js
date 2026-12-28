@@ -13,16 +13,18 @@ $('#signout').onclick=()=>{inside=false;keep('in','');menuUp=false;page='home';u
 /* ---------- the menu ----------
    Home leads to: Campaign, Multiplayer, Trick shots, How to play, Gallery, Store and Settings. page says which one is up. */
 let page='home',part=0,galK=0,quest=false; // part: how far through setting up a match. quest: this round is part of the campaign
-const CHAPTERS=[{n:'Chapter 1: Crumbs',s:'The first treats came down close to home. Fetch them before the Wagstronauts finish their warm-up.',l:['belt','sunny','push','lagoon']},
-  {n:'Chapter 2: The far bowls',s:'The trail leads out past the ice, over the glowing lakes and up the tallest tower in space.',l:['feather','frost','moon','city']}];
-const ROUTE=CHAPTERS.flatMap(c=>c.l).map(id=>LEVELS.findIndex(l=>l.id==id)),starsOn=i=>LEVELS[i].stars.filter(s=>best[LEVELS[i].id]>=s).length,stopOpen=k=>!k||starsOn(ROUTE[k-1])>0; // one star, which docking always earns, opens the next stop
+const CHAPTERS=[{n:'Chapter 1: Crumbs',s:'The first treats came down close to home. So did a cat. Félicette wants every last one, and she is very good at this.',l:['belt','sunny','push','lagoon']},
+  {n:'Chapter 2: The far bowls',s:'The trail leads past the ice, over the glowing lakes and up the tallest tower in space. Félicette is already on it.',l:['feather','frost','moon','city']}];
+const ROUTE=CHAPTERS.flatMap(c=>c.l).map(id=>LEVELS.findIndex(l=>l.id==id)),beaten=i=>+keep('duel.'+LEVELS[i].id)||0,stopOpen=k=>!k||beaten(ROUTE[k-1])>0; // beaten: 1 star for beating Félicette on Easy, 2 on Medium, 3 on Hard. Any of them opens the next stop
+const LADDER=['easy','mid','hard'];
 const goTo=p=>{wake();page=p;showRoo=0;talk=null;ui();const r=[...document.querySelectorAll('.sheet:not([hidden]) .roll')][0];if(r)r.scrollTop=0};
-function playStop(k){quest=true;const i=ROUTE[k];if(lv!=i)load(i);start(1)}
+function playStop(k){quest=true;const i=ROUTE[k];if(lv!=i)load(i);start(2)}
 function drawHome(){
   if(!inside)return;if(page=='match')return drawMatch();if(page=='campaign')return drawCampaign();if(page=='gallery')return drawGallery();
-  const n=ROUTE.reduce((a,i)=>a+starsOn(i),0),k=ROUTE.filter((_,i)=>stopOpen(i)).length,a=tricks(),won=a.filter(i=>trickBest(LEVELS[i])).length;
-  txt('#campnote',n?`Stop ${k} of ${ROUTE.length}. ${n} of ${ROUTE.length*3} stars`:'Play alone, stop by stop');txt('#tricknote',won?`${won} of ${a.length} solved`:`${a.length} puzzles, one hop each`)}
-function drawCampaign(){drawCrew('#crew3',1);$('#stops').innerHTML=CHAPTERS.map(c=>`<h3>${c.n}</h3><p>${c.s}</p><div class="stops">`+c.l.map(id=>{const k=ROUTE.findIndex(i=>LEVELS[i].id==id),l=LEVELS[ROUTE[k]],open=stopOpen(k),n=starsOn(ROUTE[k]);return`<button data-k="${k}" ${open?'':'disabled'}><i>${k+1}</i><span><b>${l.name}</b><small>${open?`${l.kind=='space'?'Space':'Planet'}, par ${l.par}`:`Reach the hatch at stop ${k} first`}</small></span><em aria-label="${n} of 3 stars">${open?starRow(n):''}</em></button>`}).join('')+'</div>').join('')+'<p class="soon">Chapter 3 is still being built.</p>'}
+  const n=ROUTE.reduce((a,i)=>a+beaten(i),0),k=ROUTE.filter((_,i)=>stopOpen(i)).length,a=tricks(),won=a.filter(i=>trickBest(LEVELS[i])).length;
+  txt('#campnote',n?`Stop ${k} of ${ROUTE.length}. ${n} of ${ROUTE.length*3} stars`:'Outscore the cat to move on');txt('#tricknote',won?`${won} of ${a.length} solved`:`${a.length} puzzles, one hop each`)}
+function drawCampaign(){drawCrew('#crew3',1);for(const b of $('#duel').children)b.setAttribute('aria-pressed',b.dataset.k==set_.duel);txt('#duelnote',{easy:'She is only half awake. One star for each win.',mid:'She plays to win. Two stars for each win.',hard:'She goes hunting for big combos. Three stars for each win.'}[set_.duel]);$('#stops').innerHTML=CHAPTERS.map(c=>`<h3>${c.n}</h3><p>${c.s}</p><div class="stops">`+c.l.map(id=>{const k=ROUTE.findIndex(i=>LEVELS[i].id==id),l=LEVELS[ROUTE[k]],open=stopOpen(k),n=beaten(ROUTE[k]);return`<button data-k="${k}" ${open?'':'disabled'}><i>${k+1}</i><span><b>${l.name}</b><small>${open?`${l.kind=='space'?'Space':'Planet'}, par ${l.par}`:`Beat her at stop ${k} first`}</small></span><em aria-label="${n} of 3 stars">${open?starRow(n):''}</em></button>`}).join('')+'</div>').join('')+'<p class="soon">Chapter 3 is still being built.</p>'}
+$('#duel').onclick=e=>{const b=e.target.closest('button');if(b){set_.duel=b.dataset.k;opts();speak('hi',CAT.k);ui()}};
 $('#stops').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){wake();playStop(+b.dataset.k)}};
 // setting up a match, in three steps: who plays, what kind of game, which level
 function drawMatch(){count=set_.n;[...$('#steps').children].forEach((b,i)=>{b.setAttribute('aria-current',i==part?'step':'false')});for(const i of[0,1,2])$('#st'+i).hidden=i!=part;for(const b of $('#count').children)b.setAttribute('aria-pressed',+b.dataset.n==count);
@@ -51,8 +53,10 @@ cv.addEventListener('click',()=>{if(state=='title'&&!lobby&&!tricksUp&&inside)sp
 let stageMid=.27,stageRoom=.3;function measure(){const c=[...document.querySelectorAll('.sheet:not([hidden]) .card:not([hidden])')][0]?.getBoundingClientRect(),h=$('#title').hidden?0:$('#names').getBoundingClientRect().bottom,b=c?c.top:innerHeight;stageRoom=(b-h)/innerHeight;stageMid=stageRoom<.13?.15:(b+h)/2/innerHeight}
 addEventListener('resize',()=>{if(state=='title')measure()});
 const menuName=()=>quest?'Campaign map':'Change match';
-function questResult(){const k=ROUTE.indexOf(lv),end=k==ROUTE.length-1,open=!end&&stopOpen(k+1),ch=CHAPTERS.findIndex(c=>c.l.at(-1)==C.id);$('#next').hidden=!open;if(open)txt('#next','Next stop: '+LEVELS[ROUTE[k+1]].name);
-  const s=!P[0].cup&&!open&&!end?'Land in the hatch to open the next stop.':P[0].cup&&ch>=0?`Chapter ${ch+1} complete!${end?' More stops are on the way.':''}`:'';txt('#legnote',s);$('#legnote').hidden=!s;txt('#again',P[0].cup?'Play again':'Try again')}
+function questResult(){const k=ROUTE.indexOf(lv),end=k==ROUTE.length-1,me=P[0].pts,her=P[1].pts,won=me>her,lvl=LADDER.indexOf(set_.duel)+1,ch=CHAPTERS.findIndex(c=>c.l.at(-1)==C.id);
+  if(won&&lvl>beaten(lv))keep('duel.'+C.id,lvl);if(me>best[C.id]){best[C.id]=me;keep('best.'+C.id,me)}const open=!end&&stopOpen(k+1);
+  $('#stars').textContent=won?starRow(lvl):'';txt('#result h2',won?`You beat ${CAT.name}!`:me==her?"It's a tie!":`${CAT.name} wins`);$('#next').hidden=!open;if(open)txt('#next','Next stop: '+LEVELS[ROUTE[k+1]].name);
+  const s=!won?`${me==her?'So close. ':`She was ${her-me} ahead. `}${open||end?'':'Beat her to open the next stop.'}`:ch>=0?`Chapter ${ch+1} complete!${end?' More stops are on the way.':''}`:lvl<3?'Beat her on Hard for all three stars.':'';txt('#legnote',s);$('#legnote').hidden=!s;txt('#again',won?'Play again':'Rematch')}
 // how to play, and the guided shots
 const openHelp=()=>{$('#help').hidden=false;$('#help .roll').scrollTop=0;$('#helpok').focus({preventScroll:true})};
 $('#guided').onclick=()=>{wake();teach();$('#help').hidden=true;if(state!='title')return pause(false);quest=false;const i=LEVELS.findIndex(l=>l.id=='sunny');if(lv!=i)load(i);start(1)};

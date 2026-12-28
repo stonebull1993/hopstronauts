@@ -34,7 +34,7 @@ const CAST=[['Sally','corgi','happy','Cheerful','Cosmutt'],['Belka','dalmatian',
   ['Pocket','classic','calm','Kind'],['Bean','bean','happy','Bubbly'],['Zip','zip','focus','Serious'],['Flop','flop','sad','Shy'],['Rally','racer','smirk','Cocky'],
   // four real dogs, sculpted from photos of them
   ['Ace','schnauzer','calm','Wise','Cosmutt'],['Coda','vizsla','happy','Hungry','Cosmutt'],['Sailor','pittie','calm','Sweet','Cosmutt'],['Jax','mutt','thrill','Scrappy','Cosmutt'],
-  // not in the picker yet: the real rival, for later in the story. Named after the first cat to fly to space, in 1963
+  // the rival in the campaign. Not in the picker. Named after the first cat to fly to space, in 1963
   ['Félicette','cat','smirk','Scheming','']],PICKS=[0,14,11,12,13,1,4,2,3,5,6,7,8,9,10],ROOS=CAST.map(c=>c[0]),KIND=CAST.map(c=>c[1]);
 const PAL={corgi:{fur:'#e08a3c',cream:'#fff6e6',ear:'#ff9fb0',suit:'#12a89f',trim:'#fff6e6',boot:'#3b2f86',dark:'#b8641f'},
  dalmatian:{fur:'#f4f1ea',cream:'#ffffff',ear:'#2a2438',suit:'#ffc933',trim:'#3b2f86',boot:'#3b2f86',dark:'#2a2438'},

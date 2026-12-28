@@ -6,7 +6,7 @@ The game was called Hopstronauts at first, which is why the web address and the 
 
 Play it at https://stonebull1993.github.io/hopstronauts/
 
-- Campaign: eight stops in two chapters, one opening the next
+- Campaign: you against Félicette the cat, on easy, medium or hard. Eight stops in two chapters; outscore her to open the next
 - Multiplayer: 1 to 4 players on one phone, people or computer players (easy, medium, hard), or online with one phone each and a room code
 - Eight levels: Marble Belt, Sunny Side, Push and Pull, Lily Lagoon, Light and Heavy, Frostwind, Moonwater, Skyhop City
 - Trick Shots: five one-hop puzzles, each harder than the last, with unlimited tries

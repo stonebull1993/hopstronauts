@@ -20,7 +20,7 @@ const pick1=a=>a[floor(random()*a.length)];
 // hatch: landed in the hatch. first: took the lead. last: fell to last place. late: taking too long. win: won the match. yelp: hit a building. hi: just saying hello
 const SAY={hatch:v=>pick1(v.b),hi:v=>pick1(v.b),first:v=>v.b[0]+'..'+pick1(v.b),win:v=>v.b[1]+'...'+pick1(v.b),last:v=>v==VOICE.cat?'m..m':'w.w.w.w',late:v=>v.b[0]+'....'+v.b[0],yelp:()=>'y'},DELAY={hatch:.3,late:.4,first:.15,win:.3};
 let talk=null,dizzy=0; // talk: what the dog on show is saying right now, and how it moves while it does
-function speak(kind,k=crew[cur]){const v=VOICE[KIND[k]];if(!v||!SAY[kind])return;if(!shyly)ON?.tell('v',kind);const b=beatsOf(v,SAY[kind](v),DELAY[kind]||0);
+function speak(kind,k=crew[cur]){if(dreaming)return;const v=VOICE[KIND[k]];if(!v||!SAY[kind])return;if(!shyly)ON?.tell('v',kind);const b=beatsOf(v,SAY[kind](v),DELAY[kind]||0);
   if(kind!='yelp')talk={kind,k,s:0,b,T:max(b.at(-1)[1]+.45,{first:1.9,win:2.6,late:2.3}[kind]||0)};
   if(ac&&set_.sound!='off'){const out=sfx(),t0=ac.currentTime+.02;for(const[a,z,ch,k2]of b)syllable(ac,out,v,SYL[ch],t0+a,z-a,k2)}}
 // how the dog moves while it talks: y turns it, h lifts it, tilt leans it back, mood is its face

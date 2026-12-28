@@ -2,11 +2,12 @@ const ICO=(k,on=1)=>`<svg class="ic${on?'':' x'}" viewBox="0 0 48 48" aria-hidde
 /* ---------- interface ---------- */
 const txt=(e,s)=>{e=$(e);if(e.textContent!=s)e.textContent=s};
 function ui(){
+  if(dreaming)return;
   const play=!['title','result','pass'].includes(state),full=set_.hud=='full';
   {const T=state=='title',m=T&&inside&&!lobby&&!tricksUp;$('#title').hidden=!(T&&!inside||m&&page=='home');$('#door').hidden=inside;$('#homecard').hidden=!inside;for(const q of['match','campaign','gallery'])$('#'+q).hidden=!(m&&page==q)}$('#tricks').hidden=state!='title'||!tricksUp||!inside;if(state=='title'&&tricksUp)drawTricks();$('#hud').classList.toggle('trick',inTrick());$('#online').hidden=state!='title'||!lobby||!inside;$('#result').hidden=state!='result';$('#pass').hidden=state!='pass';$('#hud').hidden=!play;$('#pause').hidden=!paused&&!menuUp;if(paused||menuUp)drawMenu();
   if(state=='title'){if(lobby)drawLobby();else drawHome();measure()}$('#skip').hidden=!ON?.canSkip();
   if(!P[cur])return;const c=TEAM[cur],p=P[cur],solo=P.length<2&&!ON;
-  $('#who i').style.background=solo?PAL[KIND[crew[cur]]].suit:c.a;txt('#who span',who(cur));drawBoard();txt('#pts',inTrick()?'Try '+tries:total(cur));$('#pts').hidden=!full;
+  $('#who i').style.background=solo?PAL[KIND[crew[cur]]].suit:hue(cur);txt('#who span',who(cur));drawBoard();txt('#pts',inTrick()?'Try '+tries:total(cur));$('#pts').hidden=!full;
   $('#shots').innerHTML=Array.from({length:max(shotsFor(),p.shots)},(_,i)=>`<b class="${i<p.shots?'':'x'}"></b>`).join('');$('#shots').setAttribute('aria-label',p.shots+' shots left');txt('#par','Par '+C.par);
   $('#prog').hidden=!solo||!full||pointsMode();if(solo)$('#prog').innerHTML=C.stars.map((s,i)=>`<i><b style="width:${clamp((p.pts-(C.stars[i-1]||0))/(s-(C.stars[i-1]||0)),0,1)*100}%"></b></i>`).join('');
   $('#chain').hidden=chain<1||state=='aim'||state=='intro';txt('#chain b','×'+times());txt('#chain small',shotPts?`Combo. +${shotPts}`:'Combo');
@@ -16,7 +17,7 @@ function ui(){
   $('#acts').hidden=state!='fly'||looking||theirs();txt('#jet small',p.jets?p.jets+' left':'None left');txt('#grip small',hb.grip?'Ready to stick':p.grips?p.grips+' left':'None left');$('#jet').disabled=!p.jets;$('#grip').disabled=!p.grips;$('#grip').setAttribute('aria-pressed',hb.grip);if(state=='aim'&&!theirs())setLoft(loft);$('#power em').style.width=(1-sweet())*100+1+'%';$('#flip').hidden=W3;
   drawBag();$('#last').hidden=!lastPow||swingOn;$('#last').style.left=lastPow*100+'%';
   $('#lie').hidden=looking||theirs()||state!='aim'||!W3||power()==1&&lie!='ice'||pow>0;if(W3)txt('#lie',C.ground[lie]+(power()<1?`: ${Math.round((1-power())*100)}% less power`:': you will slide'));
-  $('#brief').hidden=state!='intro';if(state=='intro'){txt('#brief b',C.name);txt('#brief em',`Par ${C.par}`);txt('#brief u',`${shotsFor()} shots each`.replace(P.length<2?' each':'#',''));txt('#brief small',(P.length>1?`${who(cur)} goes first${tourN?' with the lowest score':''}. `:'')+(pointsMode()?MODES.points[1]:C.idea));txt('#brief i',legs>1?`Level ${tourN+1} of ${legs}`:MODES[mode][0])}
+  $('#brief').hidden=state!='intro';if(state=='intro'){txt('#brief b',C.name);txt('#brief em',`Par ${C.par}`);txt('#brief u',`${shotsFor()} shots each`.replace(P.length<2?' each':'#',''));txt('#brief small',(P.length>1&&!quest?`${who(cur)} goes first${tourN?' with the lowest score':''}. `:'')+(quest?`Score more than ${CAT.name}. `:'')+(pointsMode()?MODES.points[1]:C.idea));txt('#brief i',legs>1?`Level ${tourN+1} of ${legs}`:MODES[mode][0])}
   const tip=looking?'Drag to look around. Pinch to zoom.':remote?ON.tip():botTurn()?cpuTip():{intro:'Tap to start',aim:follow&&!slid?'Slide up to fly to the landing. Slide down to come back.':pow?'':inTrick()?C.how:!p.n?'Pull back to hop, or set the sliders.':'',fly:'',ride:ride?RIDES[ride.k].tip():'',dish:'Tap to fire when the dish points your way'}[state]||'';
   if(tip||state!='aim')txt('#tip',tip);$('#tip').hidden=!tip&&!(state=='aim'&&pow)||built()&&!swingOn&&!(follow&&!slid);
   if(state=='pass'){txt('#pass h2',who(cur)+"'s turn");txt('#pass p',`${C.name}, par ${C.par}. ${p.shots} shot${p.shots==1?'':'s'} left. Pass the phone, then tap.`)}}

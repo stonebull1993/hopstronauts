@@ -11,8 +11,8 @@ let coach=null; // the guided first shots, while they are running
 let looking=false,mz=1,pan=[0,0],mapSide=1; // map view: look only, never launches. mz = how close, pan = where, mapSide = seen from above (1) or, in space, from below (-1)
 let zoom=0,zt=0,ahead=null,aimAt=null,gust=[0,0],tour=[],tourN=0; // zoom 0 = behind the frog, 1 = whole map
 let eye=[2,9,-9],at=[0,7,0],cu=[0,1,0],cdir=[0,0,-1];
-const set_={roos:[0,1,2,3],hud:'full',guide:'full',meter:'on',music:'on',sound:'on',mode:'classic',legs:1,n:1,cpu:[0,0,0,0],smart:'mid',grav:'auto'};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
-if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!PICKS.includes(k)))set_.roos=[0,1,2,3];crew=[...set_.roos];if(![1,2,3,4].includes(set_.n))set_.n=1;if(!Array.isArray(set_.cpu)||set_.cpu.length!=4)set_.cpu=[0,0,0,0];if(!['easy','mid','hard'].includes(set_.smart))set_.smart='mid';if(!['auto','on','off'].includes(set_.grav))set_.grav='auto';count=set_.n;
+const set_={roos:[0,1,2,3],hud:'full',guide:'full',meter:'on',music:'on',sound:'on',mode:'classic',legs:1,n:1,cpu:[0,0,0,0],smart:'mid',duel:'easy',grav:'auto'};try{Object.assign(set_,JSON.parse(localStorage.getItem('hopstronauts.set')||'{}'))}catch{}
+if(!Array.isArray(set_.roos)||set_.roos.length!=4||set_.roos.some(k=>!PICKS.includes(k)))set_.roos=[0,1,2,3];crew=[...set_.roos];if(![1,2,3,4].includes(set_.n))set_.n=1;if(!Array.isArray(set_.cpu)||set_.cpu.length!=4)set_.cpu=[0,0,0,0];if(!['easy','mid','hard'].includes(set_.smart))set_.smart='mid';if(!['easy','mid','hard'].includes(set_.duel))set_.duel='easy';if(!['auto','on','off'].includes(set_.grav))set_.grav='auto';count=set_.n;
 const bump={}; // springy wobble per gadget
 function pull(p,g){ // gravity, plus wind and geysers on world levels
   if(W3){const d=[p[0],p[1]+C.R,p[2]],l=len(d),a=d.map(v=>-v/l*C.G);
@@ -77,10 +77,10 @@ function predict(p,v,a,cd,b,tm=null){const o=[],h=1/120;b={hops:null,from:[...p]
 const LAND={land:['Lands here','#fff7e2'],stop:['Stops here','#fff7e2'],hatch:['Into the hatch!',ROLE.score],shut:['Hatch is shut','#ff8a78'],score:['Food bowl',ROLE.score],feat:['Ride',ROLE.move],swim:['Dive in!','#6fc3ff'],foe:['Danger zone!','#ff8a78'],bounce:['Fire hydrants','#ff86b6'],jelly:['Squeaky toy','#ff86b6'],push:['Pop planet','#ff86b6'],hoop:['Guide hoop',ROLE.move],dish:['Dish catch',ROLE.move],tree:['Hits a tree','#d8d2ea'],stone:['Hits a boulder','#d8d2ea'],crash:['Hits a building','#ff8a78'],
   hole:['Black hole!','#ff8a78'],sun:['Into the sun!','#ff8a78'],water:['Splash!','#ff8a78'],off:['Off the course!','#ff8a78'],lost:['Lost in space!','#ff8a78'],orbit:['Long orbit','#ffffff']};
 const set=s=>{if(s!='fly')burn=null;state=s;stateT=0;ui()};
-function pop(s){ON?.tell('e',s);const e=$('#pop');e.textContent=s;e.classList.remove('zip');void e.offsetWidth;e.classList.add('zip')}
-function burst(p,col,n=10,sp=6){ON?.tell('b',[p.map(v=>+v.toFixed(1)),col,n,sp]);for(let i=0;i<n&&parts.length<80;i++){const v=nrm([random()-.5,random()-.5,random()-.5]);parts.push({p:[...p],v:v.map(x=>x*sp*(.3+random()*.7)),l:.6+random()*.5,c:hex(col),s:.1+random()*.14})}}
+function pop(s){if(dreaming)return;ON?.tell('e',s);const e=$('#pop');e.textContent=s;e.classList.remove('zip');void e.offsetWidth;e.classList.add('zip')}
+function burst(p,col,n=10,sp=6){if(dreaming)return;ON?.tell('b',[p.map(v=>+v.toFixed(1)),col,n,sp]);for(let i=0;i<n&&parts.length<80;i++){const v=nrm([random()-.5,random()-.5,random()-.5]);parts.push({p:[...p],v:v.map(x=>x*sp*(.3+random()*.7)),l:.6+random()*.5,c:hex(col),s:.1+random()*.14})}}
 // points rise from the frog as small numbers, where they were earned
-let floats=[];function rise(n){ON?.tell('n',n);floats.push({s:(n>0?'+':'−')+abs(n),bad:n<0,p:[...pos],l:1.15,dx:(floats.length%3-1)*22});if(floats.length>9)floats.shift()}
+let floats=[];function rise(n){if(dreaming)return;ON?.tell('n',n);floats.push({s:(n>0?'+':'−')+abs(n),bad:n<0,p:[...pos],l:1.15,dx:(floats.length%3-1)*22});if(floats.length>9)floats.shift()}
 function gain(n,label){if(inTrick()){if(label)pop(label.replace(/ ×\d+$/,''));return}if(n>0){n*=pay;shotPts+=n}P[cur].pts=max(0,P[cur].pts+n);rise(n);if(label)pop(label);ui()}
 /* combos: the first thing you use in a shot pays x1, the second x2, the third x3, and so on until the shot ends */
 const times=()=>max(1,chain),combo=()=>{chain++;note(pitch(chain),.3,'triangle',pitch(chain)*1.5,.18);return chain},xN=()=>chain>1?` ×${chain}`:'';
@@ -128,7 +128,7 @@ function step(dt){ // one physics tick
   if(C.hole&&len(sub(pos,C.hole))<1.5){burst(C.hole,'#ff4f8b',20,8);return lost('Swallowed!')}
   jellyAt.forEach((j,i)=>{if(sphereHit(j.p,j.r,.8)){hb.hops=null;hb.roll=false;hb.cv=0;bump['j'+i]=1;const o=dot(vel,j.n),m=jellyMin(),top=topSpeed();if(o<m)vel=add(vel,j.n,m-o);const s=len(vel);if(s>top)vel=vel.map(v=>v*top/s);note(180,.28,'sine',620,.2);note(1250,.13,'square',1900,.05);note(1800,.16,'square',1050,.045,.13);burst(pos,'#ff7ab8',9,5);gadget('j'+i,50,'Squeaky toy')}});
   const hs=bump1(pos,vel)||wallHit(pos,vel);if(hs){pos=hs.p;vel=hs.v;hb.cv=0;bonk(hs);const k=hs.s.kind,h=min(1,-hs.vn/9);if(-hs.vn>1){squash=1;k=='tube'?(note(620,.3,'sine',410,.2*h+.04),note(1240,.18,'sine',830,.07)):note(k=='tree'?240:320,.08,'square',150,.05+.05*h);burst(add(pos,hs.n,-R),k=='tube'?'#8ff0ff':k=='tree'&&W3?C.k.leaf[0]:'#ffffff',6+4*h|0,4)}}
-  if(len(vel)>3)for(const s of SOFT)if(abs(s.p[0]-pos[0])<2&&abs(s.p[2]-pos[2])<2&&t-(s.t0??-9)>2&&len(sub(s.p,pos))<s.r+R){s.t0=t;note(1300,.05,'triangle',500,.03);burst(s.p,s.c,4,3)} // small plants just rustle
+  if(len(vel)>3)for(const s of SOFT)if(abs(s.p[0]-pos[0])<2&&abs(s.p[2]-pos[2])<2&&!dreaming&&t-(s.t0??-9)>2&&len(sub(s.p,pos))<s.r+R){s.t0=t;note(1300,.05,'triangle',500,.03);burst(s.p,s.c,4,3)} // small plants just rustle
   RING.forEach((c,i)=>{if(!used.has('r'+i)&&len(sub(pos,c.p))<hoopR()){bump['r'+i]=1;const d=sub(c.to,pos);
     if(W3){const T0=len(d)/17,n=near(pos).n;vel=add(d.map(v=>v/T0),n,C.G*T0/2)}else vel=nrm(d).map(v=>v*14);
     cdir=nrm(vel);hb.hops=null;hb.cv=0;note(300,.5,'sine',1300,.15);burst(pos,'#ff8a2a',10,5);gadget('r'+i,60,'Guide hoop')}});
@@ -148,7 +148,7 @@ function step(dt){ // one physics tick
     if(first&&!hb.roll)ringCheck();
     if(c.stuck){hb.grip=false;P[cur].grips--;squash=1;note(95,.16,'square',60,.16);burst(pos,'#1fe0d0',16,6);pop('Stuck it!');slow=9}
     if(c.hop){squash=.7;note(300,.07,'sine',420,.09)}
-    if(c.vn<-3){squash=1;note(130,.09,'sine',70,min(.3,-c.vn*.02));burst(pos,W3?C.k[c.kind][0]:q.k[2],5,3)}
+    if(c.vn<-3){squash=1;note(130,.09,'sine',70,min(.3,-c.vn*.02));burst(pos,W3?(C.k[c.kind]||C.k.fair)[0]:q.k[2],5,3)}
     slow=len(vel)<1?slow+dt:0;if(slow>.3||air>20){const stuck=slow>5;vel=[0,0,0];nup=g.n;slow=0;const had=shotPts;ringCheck();set('settle');const d=len(sub(HP,pos));if(P[cur].shots&&!stuck&&shotPts==had)pop(`${Math.round(d)} m to go`)}}
   else{if(g.gap>R+.3)slow=0;if(!W3&&g.gap>(C.far||19))lost('Lost in space!')}
 }
@@ -166,9 +166,9 @@ LEVELS.forEach(l=>l.shots0=l.par+3);
 function tidy(){taken.clear();for(const f of FE){f.fall=f.fall&&[];if('down'in f)f.down=false;if(f.L)f.tilt=-1;if(f.t=='belt')f.sel=0}} // the course as it was at the start
 const behind=t=>t.indexOf(min(...t)); // in a longer match, whoever has the fewest points goes first
 function start(n,keep){ // keep: the next level of the same match
-  setLook(false);zoom=0;paused=false;menuUp=false;count=n;if(!ON){mode=quest?'classic':set_.mode;legs=quest?1:+set_.legs||1}cpu=ON||quest||n<2?[]:set_.cpu.slice(0,n).map((c,i)=>i>0&&!!c);feels=[];holder=-1;
+  setLook(false);zoom=0;paused=false;menuUp=false;count=n;if(!ON){mode=quest?'classic':set_.mode;legs=quest?1:+set_.legs||1}cpu=quest&&!ON?[false,true]:ON||n<2?[]:set_.cpu.slice(0,n).map((c,i)=>i>0&&!!c);feels=[];holder=-1;
   if(!keep||tour.length!=n){tour=Array(n).fill(0);tourN=0;hist=[]}
-  if(!ON)crew=[...set_.roos];
+  if(!ON)crew=quest?[set_.roos[0],CAT.k]:[...set_.roos];
   P=Array.from({length:n},()=>({pts:0,shots:shotsFor(),pos:fresh(),cup:false,done:false,jets:2,grips:2,n:0,laps:0,bag:bagNew()}));
   cur=behind(tour);lastPow=0;tidy();burn=null;setLoft(49);begin();calm?afterIntro():set('intro')}
 const afterIntro=()=>ON||P.length<2?set('aim'):handOver();
@@ -184,7 +184,7 @@ function showResult(){
   $('#result h2').textContent=solo?(long?over?`Final score: ${top}`:`Level ${tourN} of ${legs} done`:mine>was&&was?'New best!':pointsMode()?'Out of shots':P[0].cup?'Welcome aboard!':'Out of shots'):tie?over?"It's a tie!":'All square!':who(order[0].i)+(over?' wins!':' leads!');
   txt('#legnote',long?over?`Final standings after ${legs} levels`:`After level ${tourN} of ${legs}. ${solo?'':`${who(behind(tour))} has the lowest score and starts next.`}`:'');$('#legnote').hidden=!long;
   const under=n=>n==C.par?'par':abs(n-C.par)+(n<C.par?' under par':' over par'),how=p=>pointsMode()?`Docked ${p.laps} time${p.laps==1?'':'s'}`:p.cup?`Docked in ${p.n}, ${under(p.n)}`:'Never reached the hatch';
-  $('#rank').innerHTML=order.map((p,k)=>`<li><i style="background:${TEAM[p.i].a}"></i><span>${esc(who(p.i))}<small>${cpu[p.i]?'Computer. ':''}${long?`This level +${p.pts}. `:''}${how(p)}</small></span>${score(p.i)}</li>`).join('')+(solo&&!long?`<li><span><small>${pointsMode()?'':mine<C.stars[2]?`Next star at ${C.stars.find(s=>mine<s)}. `:'All three stars earned. '}Best so far: ${max(was,mine)}</small></span></li>`:'');
+  $('#rank').innerHTML=order.map((p,k)=>`<li><i style="background:${hue(p.i)}"></i><span>${esc(who(p.i))}<small>${cpu[p.i]&&!quest?'Computer. ':''}${long?`This level +${p.pts}. `:''}${how(p)}</small></span>${score(p.i)}</li>`).join('')+(solo&&!long?`<li><span><small>${pointsMode()?'':mine<C.stars[2]?`Next star at ${C.stars.find(s=>mine<s)}. `:'All three stars earned. '}Best so far: ${max(was,mine)}</small></span></li>`:'');
   const nx=LEVELS[(lv+1)%COURSES].name;$('#next').hidden=long&&over;$('#next').textContent=(long?`Level ${tourN+1}: `:'Next: ')+nx;$('#again').hidden=long&&!over;txt('#again',long?'New match':'Play again');txt('#menu',ON?'':menuName());ON?.resultButtons();
   if(solo&&mine>was){best[bestKey()]=mine;keep('best.'+bestKey(),mine)}if(quest)questResult();if(P.length>1&&!tie)star(order[0].i);
   set('result')}
