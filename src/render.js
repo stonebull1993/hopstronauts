@@ -1,6 +1,6 @@
 /* ---------- renderer ---------- */
 const gl=cv.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
-if(!gl){$('#modeText').textContent='This game needs WebGL 2, which this browser has turned off or does not support.';$('#play').disabled=true;throw Error('no webgl2')}
+if(!gl){$('#homecard').innerHTML='<p style="margin:4px;text-align:center">Cosmutts needs 3D graphics (WebGL 2), and this browser has them turned off or does not support them. Try another browser, or update this one.</p>';throw Error('no webgl2')}
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o);gl.deleteShader(o)}
   ['p','n','c','W'].forEach((k,i)=>gl.bindAttribLocation(p,i,k));gl.bindAttribLocation(p,7,'tn');gl.bindAttribLocation(p,8,'gg');gl.bindAttribLocation(p,9,'ob');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const a=gl.getActiveUniform(p,i),n=a.name.replace('[0]','');u[n]=gl.getUniformLocation(p,a.name)}return{p,u}};
